@@ -25,8 +25,8 @@
 | 自走の準備・全 AC 完了後の流れ（起動の集約） | [`run-exec-plan/SKILL.md`](run-exec-plan/SKILL.md) Step 0・Step 4 |
 | コード前の (a) で AC を保留する・独立レビューの ❌ を自己修正する（停止の束ね方） | [`run-exec-plan/SKILL.md`](run-exec-plan/SKILL.md)「Holding an AC」「Self-repair after a ❌ review」、分類は [`docode-review/SKILL.md`](docode-review/SKILL.md)「Findings」 |
 | 停止条件の検出地点の一覧・再開状態の記録書式 | [`run-exec-plan/SKILL.md`](run-exec-plan/SKILL.md)「Stop conditions」「Resume-state convention」 |
-| 完了の境界・人の確認記録・complete コミット・再オープン・プランの大きさ | [`complete-exec-plan/completion-boundary.md`](complete-exec-plan/completion-boundary.md) |
-| 全 AC の確認に使う確認シート | [`complete-exec-plan/confirmation-sheet.md`](complete-exec-plan/confirmation-sheet.md) |
+| 完了の境界・人の確認記録・違和感の記録（確認時に人が述べた「思っていたものと違う点」）・complete コミット・再オープン・プランの大きさ | [`complete-exec-plan/completion-boundary.md`](complete-exec-plan/completion-boundary.md) |
+| 全 AC の確認に使う確認シート（確認時の2つ目の問い・台本にない用事の試行を含む） | [`complete-exec-plan/confirmation-sheet.md`](complete-exec-plan/confirmation-sheet.md) |
 | ADR を書く／調査ノートを書く・再確認する | [`init-project/adr-format.md`](init-project/adr-format.md)／[`init-project/research-note-format.md`](init-project/research-note-format.md) |
 | 検証スキルを Skill ツールで呼ぶか、手順をインラインで辿るか | §3 |
 | `main` への不備修正が実装済みの AC を変える（stale・reconcile プラン） | §4 |

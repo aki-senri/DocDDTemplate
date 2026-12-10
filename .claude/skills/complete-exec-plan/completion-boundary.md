@@ -1,10 +1,10 @@
 # Completion boundary — where the agent's work ends and the human's confirmation is recorded
 
-> **Single source.** `complete-exec-plan` (entry condition, the complete commit, reopening), `pre-pr`
-> (⑦ the boundary check, and which plan it reads), `create-exec-plan` (plan size), `run-exec-plan`
-> (handoff), `docode-review` (which plan it reads), `start-feature` and `gc` (backstop) all apply
-> **this** file. Do not restate the record format or the boundary check inline in a skill —
-> reference this file.
+> **Single source.** `complete-exec-plan` (entry condition, the discrepancy record, the complete
+> commit, reopening), `pre-pr` (⑦ the boundary check, ⑧ the discrepancy count, and which plan it
+> reads), `create-exec-plan` (plan size), `run-exec-plan` (handoff), `docode-review` (which plan it
+> reads), `start-feature` and `gc` (backstop, the discrepancy tally) all apply **this** file. Do not
+> restate the record formats or the boundary check inline in a skill — reference this file.
 
 ## What `completed` means
 
@@ -171,6 +171,8 @@ is not transcribed; ask the human instead.
 **When no record and no evidence is in hand, completion stops** and asks the human whether they
 have confirmed every AC, and how. Their answer is the evidence (`発言「…」`). Asking is not the
 same as answering for them: a reply that does not say every AC was confirmed is not a record.
+The same question carries a second one — whether anything differs from what they had in mind — whose
+answer is recorded separately and holds nothing (**The discrepancy record** below).
 
 **Which record counts.** The last `- 人の確認:` bullet that comes after the last `- 再オープン:`
 bullet (see **Reopening before the merge**). A confirmation before a reopen covered a state that no
@@ -178,11 +180,102 @@ longer exists. Both bullets stay — the Decision Log is append-only.
 
 ---
 
+## The discrepancy record
+
+A confirmation of every AC says the thing was built as written. It does not say the thing is what the
+human had in mind: a plan can be confirmed AC by AC and still be "not what I meant" — an expectation
+that was never put into words, one that was said and lost on the way to the AC, or a point the
+documents left open and the agent filled. Nothing recorded that, so it was acted on without a trace
+or forgotten, and nobody could tell how often it happens or where it comes from.
+
+So whenever a human is asked to confirm, they are also asked **whether anything differs from what they
+had in mind** (the question is in [`confirmation-sheet.md`](confirmation-sheet.md)「The second
+question」), and the answer is recorded as a 違和感. The record is a measurement, not a gate: **it
+never changes the entry condition of completion**, which stays the confirmation record above.
+
+It lives in the plan's `## Decision Log`, one bullet per point, at the start of a line:
+
+```markdown
+- 違和感 1: 「<the person's words, verbatim>」— <述べた人>, YYYY-MM-DD。種別: <種別>。扱い: <扱い>
+- 違和感 1 の扱い: <扱い> — <決めた人>, YYYY-MM-DD
+- 違和感: なし — <答えた人>, YYYY-MM-DD
+```
+
+| Bullet | When it is written |
+|--------|--------------------|
+| `- 違和感 N:` | The person stated a point that differs. One bullet per point. `N` counts up through the plan's log (1, 2, …) and is never reused — across a reopen too |
+| `- 違和感 N の扱い:` | The handling of point `N` was decided, or changed, after its bullet was written. The Decision Log is append-only, so the earlier bullet stays as it is |
+| `- 違和感: なし` | The person was asked and **answered** that nothing differs. Written only on that answer |
+
+| `<種別>` | Where the gap came from — exactly one |
+|----------|----------------------------------------|
+| `言っていなかった` | An expectation the person never stated: nothing in the conversation or the documents carries it |
+| `言ったが落ちた` | The person stated it — in the conversation, an issue, the requirements — and the frozen documents the plan was built from do not have it, or have it differently |
+| `書かれていない所を AI が選んだ` | The documents leave the point open, and the agent chose: a wording, an order, a default, where an action starts |
+| `その他（<何か>）` | None of the three; say what in a few words |
+
+The agent **proposes** the 種別 from what it can see, and the person decides. A 種別 the person has
+not confirmed is written with `（AI の提案）` after it, so a reader can tell the two apart.
+
+| `<扱い>` | Meaning | Where it goes — every row is a procedure that already exists |
+|----------|---------|---------------------------------------------------------------|
+| `現バージョン修正` | What is being built is wrong, and is fixed in this version | CLAUDE.md「変更のルーティング」, the current-version fix. An edit to a US, spec or scenario goes to `main` (decided by the human, drafted for their approval: [`../run-exec-plan/decision-requests.md`](../run-exec-plan/decision-requests.md)), and this plan follows [`../docdd-reference.md`](../docdd-reference.md)「現バージョン修正による stale の扱い」. The implementation fix lands on this branch — **before the complete commit**, as further work on the active plan: the sheet and any review made before the fix describe an older state ([`confirmation-sheet.md`](confirmation-sheet.md)「Where the sheet is written, and where a reviewer reads it」), and the human confirms again on the new one; **after the complete commit**, through **Reopening before the merge**. If the human completes and merges first, the fix is a change after the merge: a reconcile plan or a new plan |
+| `次バージョン` | Not wrong for this version; wanted in the next | `spec/<label>` (CLAUDE.md「変更のルーティング」), or a new plan after this one merges. This plan completes as it is |
+| `そのまま` | Noted; nothing is changed | Nowhere. The record is the outcome |
+| `未定` | Not decided yet | Nowhere until the person decides (`- 違和感 N の扱い:`). `pre-pr` and `complete-exec-plan` report the count as ⚠️; it never blocks |
+
+Deciding the 扱い is a routing decision, so it is the human's. The agent may recommend one; it
+records what the person said, and with no answer the 扱い is `未定`. No 扱い adds a state of its own:
+a plan with a 違和感 is completed, reopened and resumed exactly as a plan without one.
+
+**Who writes it.** The person, or the agent **transcribing** what the person said — in this session,
+or in a review or comment on the PR that carries the plan, by a reviewer the project recognizes
+(「Whose approval counts」; written `— <reviewer>, YYYY-MM-DD（PR #NN のコメント）`). The agent never
+infers a 違和感, and never infers its absence:
+
+- silence, an approval with no comment, or a confirmation that says nothing about it
+  (`全 AC を確認しました`) is **not** `なし` — write no bullet at all. "Asked and nothing differed" and
+  "no answer" are different facts, which is why `なし` is written only when it was said;
+- a statement from an earlier session that is not in the plan file is not in hand;
+- **a finding that an AC is not met is not a 違和感.** It is a defect against the AC: the confirmation
+  is not given, and the fix is ordinary work on the plan. A 違和感 is about something that satisfies
+  the ACs, or lies outside them, and still differs. When it is unclear which one a remark is, ask.
+
+A PR comment a bullet already quotes is not transcribed a second time.
+
+Quote the words as they were said, with two adjustments for whoever reads the log:
+
+- **One line.** Every reader of the Decision Log takes a bullet at the start of a line as a record
+  of its own (`- deferred:`, `- 再オープン:`, `- 人の確認:`), so the quote stays on the 違和感 bullet's
+  line — a line break in what was said is written ` / `.
+- **No `AC-NNN:` inside the quote.** `spec-gate.py` and `run-tests` read every `AC-NNN:` in a plan
+  as a criterion, so an AC ID followed by a colon is written with a full-width colon (`AC-003：`).
+
+**When it is written.** A person can say it at any point from the moment the confirmation sheet is
+handed over until the merge, and the agent transcribes it then — an append to the plan file is not an
+implementation change (`exec-plans/` is outside the check under **After the boundary**), so it is
+also appended to a plan already in `completed/`. This record covers what is said up to the merge;
+where a 違和感 noticed after the merge is recorded is not defined here.
+
+**Which bullets are read.**
+
+```bash
+grep -nE '^- (違和感( [0-9]+( の扱い)?)?|再オープン):' <plan> 2>/dev/null || true
+```
+
+| Question | Answer |
+|----------|--------|
+| What is point `N`'s 扱い now? | The last `- 違和感 N の扱い:` bullet, or — with none — the 扱い in `- 違和感 N:` |
+| Has the question been answered for the state being confirmed now? | Yes when a `- 違和感 N:` or `- 違和感: なし` bullet comes after the last `- 再オープン:` bullet (anywhere in the log, for a plan never reopened). A reopen does not erase the earlier points — they stay counted, with their 扱い — but the state the person confirms next is a new one, so they are asked again. A fix that lands **before** the complete commit leaves no bullet of its own; there the question reaches the person again through the new sheet, which is handed over with the request for a new confirmation (`complete-exec-plan` Step 2b) |
+
+---
+
 ## The complete commit
 
 A commit that carries **only** the completion:
 
-1. The confirmation record, if it is being transcribed now
+1. The confirmation record, and any 違和感 bullet (**The discrepancy record**), if it is being
+   transcribed now
 2. Frontmatter: `status: completed`, `completed: YYYY-MM-DD`
 3. A Progress Log entry for the completion
 4. The move `exec-plans/active/<plan>.md` → `exec-plans/completed/<plan>.md`
@@ -380,14 +473,15 @@ path.
 | `run-exec-plan` | Handoff after the loop | Runs `pre-pr` itself (Step 4b) and, only when the human asked for it at invocation, opens a draft PR (Step 4c); then names the next steps: the human's confirmation and `complete-exec-plan` **on this branch, before the merge**. Never completes the plan itself — the confirmation is not the driver's |
 | `.claude/scripts/check_completion_boundary.py` | Run by `pre-pr` ⑦ and by CI | Implements the mechanical part of this file — finding the plan of this branch, the boundary, an implementation change after it or inside it, an unchecked AC in a completed plan (❌, exit 1), and the non-blocking states (⚠️ / ℹ️ / ➖) — so the judgement is written once |
 | CI (`.github/workflows/docdd-checks.yml`) | Every PR | Runs the script (and the document lint of `check-doc-invariants`, in PR mode); a ❌ fails the job, which stops the merge once the job is a required check |
-| `pre-pr` (⑧) | Every AC done, plan in `active/` | Writes the confirmation sheet the human confirms with ([`confirmation-sheet.md`](confirmation-sheet.md)); never blocks |
+| `pre-pr` (⑧) | Every AC done, plan in `active/` | Writes the confirmation sheet the human confirms with ([`confirmation-sheet.md`](confirmation-sheet.md)); never blocks. Whatever the plan's state, reports the 違和感 points whose 扱い is `未定` as ⚠️ (**The discrepancy record**), and transcribes a 違和感 the human states in reply to the sheet |
 | `pre-pr` | Before the PR — and again if re-run | Reads the plan from `active/` or from this branch's `completed/` (**Finding the plan of this branch**), and has `run-tests` cover that plan's ACs. ⑦: plan not yet completed → ℹ️ (does not block — the second path completes after the PR); ACs left unchecked → ⚠️ (do not merge an intermediate state); implementation change after the boundary, or an unchecked AC inside the completed plan → ❌; a merge of `main` after the boundary changed a file the plan's `## Sources` names → ⚠️ |
-| `complete-exec-plan` | After the human's confirmation, before the merge | Entry condition = the confirmation record (stop and ask when absent, handing over the confirmation sheet); makes the complete commit — resuming one an earlier run moved but did not commit; reopens before the merge |
+| `complete-exec-plan` | After the human's confirmation, before the merge | Entry condition = the confirmation record (stop and ask when absent, handing over the confirmation sheet); asks whether anything differs when that has not been answered for the state being confirmed, records the answer, and reports the points whose 扱い is `未定` as ⚠️ — none of which holds the completion; makes the complete commit — resuming one an earlier run moved but did not commit; reopens before the merge |
 | `run-tests` | AC coverage | Covers the ACs of the plan in `active/`, or of the plan this branch moved into `completed/` when `pre-pr` is re-run after the complete commit |
 | `docode-review` | When it collects the plan | Reads the plan from `active/` or from this branch's `completed/`, so a review of a diff that includes the complete commit still has the ACs |
 | `start-feature` | Choosing the plan | A plan this branch already completed is reopened first, not re-created |
 | `spec-gate.py` (and CLAUDE.md's spec-first table) | An implementation request with no plan in `active/` | Besides proposing `create-exec-plan`, points at reopening when the work fixes a plan this branch already completed |
-| `gc` | Weekly, on `main` | A plan still in `active/` whose ACs are all `- [x]` was merged without its complete commit: report it and suggest the confirmation and `complete-exec-plan`. A plan in `completed/` with an unchecked AC took in a re-opened AC after its confirmation: report it so the AC is re-opened in a reconcile plan |
+| `gc` | Weekly, on `main` | A plan still in `active/` whose ACs are all `- [x]` was merged without its complete commit: report it and suggest the confirmation and `complete-exec-plan`. A plan in `completed/` with an unchecked AC took in a re-opened AC after its confirmation: report it so the AC is re-opened in a reconcile plan. Counts the 違和感 bullets of every plan by 種別 and by plan, with the `なし` answers and the plans confirmed with no answer (**The discrepancy record**) — counts and plan names, not the quoted words |
 
-**What no site checks.** The commit message format, and whether the person named in a record really
-looked. The record says who confirmed and on what evidence; the evidence itself is the human's.
+**What no site checks.** The commit message format, whether the person named in a record really
+looked, and whether a 違和感 bullet is well formed or its 種別 right. The record says who confirmed
+and on what evidence; the evidence itself is the human's.

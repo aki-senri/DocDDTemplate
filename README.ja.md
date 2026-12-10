@@ -76,7 +76,8 @@ Claude Code で以下を実行します：
      → /check-doc-freshness → /check-invariants → /run-tests）
 /pre-pr              ← PR前の総合チェック
 （人が全 AC を確認 — /pre-pr が書く確認シートで。[E2E] は実演で、他はシートで。
-  PR の前でも、PR レビューでもよい）
+  PR の前でも、PR レビューでもよい。あわせて「思っていたものと違う点はあるか」も尋ねられる
+  — 答えは違和感として記録され、完了は止めない）
 /complete-exec-plan  ← 確認を記録し、同じブランチに complete コミットを積んでからマージ
                        （1 PR で完結。移動だけの PR は作らない）
 ```

@@ -244,6 +244,34 @@ backstops above. **Do not edit** a note, its dates, or any citing document: whet
 changed is found by looking at it, and what follows from a change is a routing decision (CLAUDE.md
 「変更のルーティング」) — neither is this skill's.
 
+**Discrepancy tally (what humans said differed from what they had in mind):**
+
+Counts the 違和感 bullets of
+[`../complete-exec-plan/completion-boundary.md`](../complete-exec-plan/completion-boundary.md)
+「The discrepancy record」, so that a change to how requirements are gathered or shown can be judged
+by what it did to them. It is a count, not a finding: **do not edit** a plan, decide a 扱い, or change
+a 種別 here.
+
+1. Take every plan in `exec-plans/completed/` and `exec-plans/active/` — a file with an
+   `## Acceptance Criteria` section (a GC report is not a plan).
+2. Read each plan's bullets:
+   ```bash
+   grep -nE '^- (違和感( [0-9]+( の扱い)?)?|人の確認):' <plan> 2>/dev/null || true
+   ```
+3. Per plan, count: the points (`- 違和感 N:`) by 種別 — keeping those marked `（AI の提案）` apart,
+   since nobody confirmed them — and by current 扱い (the last `- 違和感 N の扱い:` for `N`, else the
+   one in its own bullet); and the `- 違和感: なし` answers.
+4. Count the plans that have a `- 人の確認:` bullet and **no** 違和感 bullet of either kind: the human
+   confirmed, and the second question went unanswered — or the plan predates it. This is the number
+   that says how far the other counts can be trusted.
+5. Report the totals and one line per plan, newest `completed:` first (active plans first of all).
+   When there are more than twenty plans with something to report, list the newest twenty and say how
+   many were left out; the totals still cover all of them.
+
+The report carries **counts and plan names, not the quoted words** — a GC report is kept in the
+repository and may be read more widely than the plan the words were said about. Whoever judges the
+counts reads the bullets in the plans.
+
 ### ⑤ CONTEXT.md update
 
 Run the `update-context` skill.
@@ -298,6 +326,16 @@ Run the `update-context` skill.
   - docs/00_project/research/old-survey.md (判定不能: no recheck_by, no collected) — cited by ADR-002 (採用)
 - Decisions resting on a superseded observation (candidates): {count}
   - ADR-007 (採用) cites docs/00_project/research/payment-law.md (deprecated 2026-10-01: 変化あり → payment-law-2026.md) — no 影響 line, or 未決
+
+- Discrepancy tally (違和感 — counts only; the words are in the plans):
+  - Plans read: {count} — 違和感の点があるプラン: {count} / 人の確認あり・違和感の記録なし: {count}
+  - 「なし」の回答: {n} 回
+  - Points by 種別: 言っていなかった {n} / 言ったが落ちた {n} / 書かれていない所を AI が選んだ {n} / その他 {n}（うち AI の提案のまま {n}）
+  - Points by 扱い: 現バージョン修正 {n} / 次バージョン {n} / そのまま {n} / 未定 {n}
+  - Per plan (newest first):
+    - 2026-10-login.md (completed 2026-10-20) — 2 件: 言っていなかった 1 / 書かれていない所を AI が選んだ 1。扱い: 次バージョン 1 / 未定 1
+    - 2026-10-export.md (completed 2026-10-12) — なし
+    - 2026-09-tagging.md (completed 2026-09-30) — 人の確認あり・違和感の記録なし
 
 ### ⑤ CONTEXT.md
 - Changes: {description of changes}

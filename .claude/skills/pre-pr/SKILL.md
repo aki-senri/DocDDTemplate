@@ -41,6 +41,7 @@ Runs the following steps in order. If all pass, PR creation is allowed.
 ⑦ completion boundary   → Plan completed? (❌ only for implementation changed after the complete
                           commit, or an unchecked AC inside the completed plan)
 ⑧ confirmation sheet    → Every AC done: write the sheet the human confirms with (never blocks)
+                          and report 違和感 points whose 扱い is 未定 (⚠️ only)
 ```
 
 > **Which plan.** "The plan" in ⑤–⑦ is the one this branch implements. Before the complete commit
@@ -448,6 +449,27 @@ The sheet is material for the human, not a check: it never blocks, and it is nev
 (`../complete-exec-plan/completion-boundary.md`「Who writes it」). An AC whose evidence is missing
 from the record is shown as `記録なし` in the sheet, not filled in.
 
+**The second question, and the 違和感 count.** The sheet's 「確認してほしいこと」 block ends with the
+second question — whether anything differs from what the human had in mind
+(`confirmation-sheet.md`「The second question」). When the human answers it in reply to this skill's
+report, transcribe the answer into the plan's `## Decision Log` as
+[`../complete-exec-plan/completion-boundary.md`](../complete-exec-plan/completion-boundary.md)
+「The discrepancy record」 defines — quote, proposed 種別, the 扱い they give (`未定` when they give
+none). Never infer one, and never infer `なし`. The confirmation itself is still not written here
+(⑦): `complete-exec-plan` transcribes it. On the `run-exec-plan` Step 4b call nobody is there to
+answer: nothing is written.
+
+Whatever the row above — ACs left after a reopen, a plan already in `completed/` — read the plan's
+違和感 bullets with the command in that section and report the points whose 扱い is `未定`:
+
+```
+Discrepancies:
+  ⚠️ 2026-10-login.md → 扱いが未定の違和感 2 件（違和感 1, 違和感 3）— 人が扱いを決める（ブロックしない）
+```
+
+**⚠️, never ❌.** A 違和感 is a measurement the human gave, and deciding its 扱い is theirs; blocking on
+it would teach people not to say it. A plan with no 違和感 bullets, and a plan-less change, are `➖`.
+
 ---
 
 ## Result report format
@@ -486,6 +508,8 @@ from the record is shown as `記録なし` in the sheet, not filled in.
                      / ➖ n/a (プラン無しの変更)
 ⑧ confirmation     : 📄 .claude/views/YYYY-MM-{name}.confirm.md（{commit} 時点）
                      / ➖ 確認対象なし（AC が残る・complete 済み・プラン無し）
+  └ 違和感         : ⚠️ 扱いが未定 {n} 件（違和感 N, …） (does not block)
+                     / ✅ 未定なし（記録 {n} 件）  / ➖ 記録なし
 
 ---
 {If there are issues, list specific fix instructions here}
@@ -521,4 +545,6 @@ PR creation status: ✅ No issues / ❌ Fix the above and re-run
       ❌; a plan not yet completed, or one with ACs left, was reported and the merge condition stated
 - [ ] When every AC was done and the plan was in `active/`: the confirmation sheet was written (⑧),
       from the records only, and its path given
+- [ ] The plan's 違和感 bullets were read and the points whose 扱い is `未定` reported (⑧ — ⚠️, does
+      not block); a 違和感 the human stated in reply was transcribed, and none was inferred
 - [ ] Output shows "PR creation status: ✅ No issues"
