@@ -254,14 +254,12 @@ a 種別 here.
 
 1. Take every plan in `exec-plans/completed/` and `exec-plans/active/` — a file with an
    `## Acceptance Criteria` section (a GC report is not a plan).
-2. Read each plan's bullets:
-   ```bash
-   grep -nE '^- (違和感( [0-9]+( の扱い)?)?|人の確認):' <plan> 2>/dev/null || true
-   ```
-3. Per plan, count: the points (`- 違和感 N:`) by 種別 — keeping those marked `（AI の提案）` apart,
-   since nobody confirmed them — and by current 扱い (the last `- 違和感 N の扱い:` for `N`, else the
-   one in its own bullet); and the `- 違和感: なし` answers.
-4. Count the plans that have a `- 人の確認:` bullet and **no** 違和感 bullet of either kind: the human
+2. Read each plan's bullets with the tally command of that section (「Which bullets are read」 — the
+   pattern is defined there and not repeated here).
+3. Per plan, count: the points by their current 種別 — keeping apart those still the agent's
+   proposal, since nobody confirmed them — and by their current 扱い (both read as the table in
+   「Which bullets are read」 says); and the `なし` answers.
+4. Count the plans that have a confirmation record and **no** 違和感 bullet of any kind: the human
    confirmed, and the second question went unanswered — or the plan predates it. This is the number
    that says how far the other counts can be trusted.
 5. Report the totals and one line per plan, newest `completed:` first (active plans first of all).

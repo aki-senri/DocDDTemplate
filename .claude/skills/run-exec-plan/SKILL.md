@@ -627,9 +627,11 @@ halt with (d).
   of Step 4b, and what is left to the human — **confirming every AC, then `complete-exec-plan` on this
   branch before the merge** — and carries the confirmation sheet Step 4b wrote (`pre-pr` ⑧), so a
   reviewer confirms from it ([`../complete-exec-plan/confirmation-sheet.md`](../complete-exec-plan/confirmation-sheet.md)).
-  The sheet's last section carries the second question (does anything differ from what the
-  reviewer had in mind); a reviewer's answer in a PR comment is what `complete-exec-plan` Step 2b
-  transcribes — this skill neither asks it nor writes a `違和感` bullet.
+  The sheet's 「確認してほしいこと」 block ends with the second question (does anything differ from
+  what the reviewer had in mind), so the PR body carries it to the reviewer. The loop writes no
+  `違和感` bullet: an answer comes after the handoff, and is transcribed then under
+  [`../complete-exec-plan/completion-boundary.md`](../complete-exec-plan/completion-boundary.md)
+  「The discrepancy record」.
 - Record it in the plan's Decision Log — `- draft PR (Step 4c): <URL>（起動時の指示「PR まで」による）`
   — then commit that record and push it to the same branch (the same authorization: this branch,
   this PR). Marking the PR ready for review is the human's.
@@ -710,13 +712,16 @@ iteration records enough state in the plan itself:
   ([`../create-spec/e2e-interaction.md`](../create-spec/e2e-interaction.md)「Deferring a plan, and
   lifting it」). It is resume state too: a session that finds an unlifted deferral bullet stops at
   Step 0 without writing anything, and the line itself is what the next session reads.
-- A **discrepancy** — `- 違和感 N: 「…」…` / `- 違和感: なし …` — is what a human said at
-  confirmation, transcribed by `pre-pr` ⑧ or `complete-exec-plan` Step 2b
-  ([`../complete-exec-plan/completion-boundary.md`](../complete-exec-plan/completion-boundary.md)
-  「The discrepancy record」). The loop never writes one and reads none: it is not resume state, it
-  holds no AC, and a run that finds one — whatever its 扱い — proceeds exactly as without it. A
-  point the human decided to fix reaches this skill only as what it already handles (unchecked ACs
-  on the active plan, or a `再オープン`).
+- A **discrepancy** — a bullet beginning `- 違和感` — is what a human said at confirmation: whether
+  anything differs from what they had in mind. Its format, and who transcribes it and when, are in
+  [`../complete-exec-plan/completion-boundary.md`](../complete-exec-plan/completion-boundary.md)
+  「The discrepancy record」 and nowhere else. The loop never writes one and reads none: it is not
+  resume state, it holds no AC, and a run that finds one — whatever it says — proceeds exactly as
+  without it. This skill's final report passes the question on with the sheet (Next action); an
+  answer given in reply comes after the run has ended, and whichever agent is in the conversation
+  then transcribes it under that section — not the loop. A point the human decided to fix reaches
+  this skill only as what it already handles: an AC the human re-opened or added on the active plan
+  (that section's 「Fixing a point in this version」), or a `再オープン`.
 
 A new session resuming this plan must be able to continue using only the checkboxes and the
 Decision Log — never assume the prior conversation is available.

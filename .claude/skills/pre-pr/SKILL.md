@@ -454,10 +454,15 @@ second question — whether anything differs from what the human had in mind
 (`confirmation-sheet.md`「The second question」). When the human answers it in reply to this skill's
 report, transcribe the answer into the plan's `## Decision Log` as
 [`../complete-exec-plan/completion-boundary.md`](../complete-exec-plan/completion-boundary.md)
-「The discrepancy record」 defines — quote, proposed 種別, the 扱い they give (`未定` when they give
-none). Never infer one, and never infer `なし`. The confirmation itself is still not written here
-(⑦): `complete-exec-plan` transcribes it. On the `run-exec-plan` Step 4b call nobody is there to
-answer: nothing is written.
+「The discrepancy record」 defines — the bullet is written when the point is stated, with the 種別
+you propose marked as a proposal and the 扱い they give (`未定` when they give none); what they decide
+later is appended. Never infer one, and never infer `なし`. The confirmation itself is still not
+written here (⑦): `complete-exec-plan` transcribes it. On the `run-exec-plan` Step 4b call nobody is
+there to answer: nothing is written.
+
+This is the one thing ⑧ appends to a plan, and it does so for a plan already in `completed/` too: a
+record of what the human said, not progress (⑥ still does not edit a completed plan). How such an
+append is committed is in that section (「When it is written」).
 
 Whatever the row above — ACs left after a reopen, a plan already in `completed/` — read the plan's
 違和感 bullets with the command in that section and report the points whose 扱い is `未定`:

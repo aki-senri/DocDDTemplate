@@ -91,46 +91,59 @@ the confirmation ([`completion-boundary.md`](completion-boundary.md)「Who write
 
 The confirmation says every AC was built as written. Whether the result is what the human had in mind
 is a separate question with a separate record — the 違和感 bullets of
-[`completion-boundary.md`](completion-boundary.md)「The discrepancy record」. Read the plan's bullets
-with the command there, and the reviews and comments of the plan's PR when one is open
-(`gh pr view NN --json reviews,comments`).
+[`completion-boundary.md`](completion-boundary.md)「The discrepancy record」. Everything about the
+record — its bullets, who may be transcribed, what on a PR counts — is defined there; this step is
+when it is applied. Read the plan's bullets with the command there (「Which bullets are read」), and
+when the plan's PR is open its review bodies and PR comments (`gh pr view NN --json reviews,comments`),
+taking only the entries that section's 「Who writes it」 admits.
 
-**An answer in hand is always transcribed** — what the user says in this session, or what a
-recognized reviewer wrote on the PR (「Whose approval counts」) and no bullet quotes yet — whatever the
-table says. The table decides only whether this skill asks on its own:
+**An answer in hand is always transcribed** — what the user says in this session, or an admitted
+entry on the PR that no bullet has yet — whatever the table says. The table decides only whether this
+skill asks on its own:
 
 | State | Does the skill ask? |
 |-------|---------------------|
 | Step 2 is asking for the confirmation (no record that counts) | The sheet it hands over carries the second question ([`confirmation-sheet.md`](confirmation-sheet.md)「The second question」): it is asked with the confirmation, in the same message |
-| Step 2 has a record, and a `- 違和感 N:` or `- 違和感: なし` bullet comes after the last `- 再オープン:` bullet (anywhere, for a plan never reopened) | No — answered for this state |
-| Step 2 has a record, and no such bullet | Ask once, before Step 3 |
+| Step 2 has a record, and the question is answered for this state (「Which bullets are read」) | No |
+| Step 2 has a record, and the question is not answered for this state | Ask once, before Step 3 — the question of `confirmation-sheet.md`「The second question」, naming the sheet's path when the sheet is there |
 
-For each point the user states: quote it, propose a 種別 and ask for the 扱い — together, so the user
-answers once — and **append the bullet to the plan's `## Decision Log` now**. It does not wait for
-Step 4: a run that ends here (below) must still leave it in the file. `なし` is written only when
-they said so. The bullet names whoever answered — on the PR path that can be the reviewer (from the
-PR) and the user (in this session), each in a bullet of their own. **No reply, or a reply about
-something else, writes nothing and the skill goes on**: this step never holds the completion, and a
-second request for an answer would turn the question into a gate.
+**Write each point when it is stated.** Append its bullet to the plan's `## Decision Log` at once —
+with the 種別 you propose marked `（AI の提案）` and the 扱い `未定`, unless the user gave either with
+the point. It does not wait for their reply or for Step 4: a run that ends here must still leave it
+in the file. In the same message, say which 種別 you proposed and ask for the 扱い, so the user
+answers once; what they then say is appended as `- 違和感 N の種別:` / `- 違和感 N の扱い:`. `なし` is
+written only when they said so. The bullet names whoever answered — on the PR path that can be the
+reviewer (from the PR) and the user (in this session), each in a bullet of their own. **No reply, or
+a reply about something else, writes nothing more and the skill goes on**: this step never holds the
+completion, and a second request for an answer would turn the question into a gate.
 
-Then report the points whose 扱い is `未定` — from this run or an earlier one:
+Then report — from this run or an earlier one — the points whose 扱い is `未定`, and the points
+whose 扱い is `現バージョン修正`:
 
 ```
 ⚠️ 扱いが未定の違和感: 2 件（違和感 1, 違和感 3）— 完了は止めません。決める場合は扱いを教えてください
+⚠️ 「現バージョン修正」と決めた違和感: 1 件（違和感 2）— 完了は止めません。修正がまだなら、マージ前は再オープン、マージ後は reconcile か新しいプランで扱います
 ```
 
-A 扱い the user gives now is appended as `- 違和感 N の扱い:`.
+The second line is there because nothing else at this point says a fix was decided: the confirmation
+in the file may have been given before it (`completion-boundary.md`「What no site checks」).
 
-When a point's 扱い is `現バージョン修正` — decided now or in an earlier run — say what that means for
-this commit before making it, and let the user choose; the skill proceeds as they say and does not
-choose for them:
+Both lines are reports. Neither is a question, and the skill goes on to Step 3 after them.
 
-| The user's choice | What this run does |
+**The one question about a fix, asked once.** When the user gives a point the 扱い `現バージョン修正`
+**in this run**, say what that means for this commit and ask which they want — once, in the message
+that records the 扱い:
+
+| The user's answer | What this run does |
 |-------------------|--------------------|
-| The fix has already landed, and the confirmation was given on the fixed state | Go on to Step 3 |
-| Fix first | **This run ends here.** The 違和感 bullets stay in the plan. A confirmation given before the fix covered the state before it (Step 6 says the same of uncommitted changes), so a record transcribed in this run's Step 2 is **not** appended, and after the fix the confirmation is asked again — the new bullet is the one that counts. The fix itself is ordinary work on the active plan ([`completion-boundary.md`](completion-boundary.md)「The discrepancy record」, the `現バージョン修正` row) |
+| Fix first | **This run ends here.** The 違和感 bullets stay in the plan. A confirmation given before the fix covered the state before it (Step 6 says the same of uncommitted changes): a record transcribed in this run's Step 2 is **not** appended, and when a `- 人の確認:` bullet is already in the file, **tell the user now that it was given on the state before the fix** and that the confirmation will be asked again after it — the new bullet is the one that counts. Where the fix enters is the human's next decision ([`completion-boundary.md`](completion-boundary.md)「Fixing a point in this version」: the AC it stands on comes first) |
 | Complete now, fix before the merge | Go on; the fix then goes through **Reopening before the merge** |
 | Complete and merge, fix afterwards | Go on; the fix is a reconcile plan or a new plan after the merge |
+| **No answer, or an answer about something else** | **Go on** — the same as "complete now". The point stays in the plan with its 扱い, and the fix reaches the plan through a reopen or after the merge when the human asks for it |
+
+It is not asked again: in a later run the point is only in the ⚠️ report above. The skill proceeds
+as the user says and does not choose for them; with no answer it does what it would have done had the
+point not been stated.
 
 ### Step 3: Re-run the blocking checks
 
@@ -252,7 +265,7 @@ reopened (below), not left completed while the code changes.
 When the human decides that a plan this branch already completed must change before the merge,
 follow [`completion-boundary.md`](completion-boundary.md)「Reopening before the merge」: one commit
 that moves the plan back to `exec-plans/active/`, sets `status: active` and empties `completed:`,
-appends `- 再オープン: …` to the Decision Log, unchecks the ACs whose behaviour the fix changes, and
+appends `- 再オープン: …` to the Decision Log (after the 違和感 bullet, when the reopen answers one), unchecks the ACs whose behaviour the fix changes, and
 updates the priority tasks in `CONTEXT.md`.
 
 The decision to reopen is the human's — it withdraws their confirmation. Do not reopen on your own
@@ -269,9 +282,10 @@ this skill again for a new complete commit.
 - [ ] A confirmation record that counts — covering every AC, with its evidence (`発言「…」`,
       `PR #NN approve（…）` or `本人記入`) — is in the plan's Decision Log, and none was written from
       anything else
-- [ ] The second question was asked unless it was already answered for this state (Step 2b); an
-      answer was transcribed as a 違和感 bullet and none was inferred; the points whose 扱い is `未定`
-      were reported as ⚠️; and none of it held the completion
+- [ ] The second question was asked — once — unless it was already answered for this state (Step 2b);
+      an answer in hand was transcribed as a 違和感 bullet when it was stated, and none was inferred;
+      the points whose 扱い is `未定` or `現バージョン修正` were reported as ⚠️; and none of it held
+      the completion
 - [ ] Every AC is `- [x]` (or the plan was split by the human and the remaining ACs are all `- [x]`)
 - [ ] The plan's `## Sources` rows resolve (DOC-INV-012 on this plan, before the move)
 - [ ] Ran `run-tests` and all tests pass
@@ -290,7 +304,7 @@ Final report output by the agent:
 
 Completed plan : exec-plans/completed/YYYY-MM-{name}.md
 人の確認       : <確認者>, <方法>（根拠: 発言 / PR approve / 本人記入）
-違和感         : {n} 件（⚠️ 扱いが未定 {m} 件 — does not block） | なし | 回答なし（記録なし）
+違和感         : {n} 件（⚠️ 扱いが未定 {m} 件 ／ 現バージョン修正 {k} 件 — does not block） | なし | 回答なし（記録なし）
 Complete commit: <short sha>  complete: YYYY-MM-{name}（確認: …）
 CONTEXT.md     : Priority tasks updated
 

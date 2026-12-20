@@ -206,7 +206,7 @@ flowchart TD
 > the agent's work and that confirmation on the implementation branch, the merge condition (no
 > intermediate state; a plan is sized for one branch and one confirmation, `create-exec-plan` Q3f),
 > how to find the boundary and the implementation changes after it, and reopening before the merge.
-> It also holds the **discrepancy record** (`- 違和感 N:` / `- 違和感: なし`): what the human said
+> It also holds the **discrepancy record** (Decision Log bullets beginning `- 違和感`): what the human said
 > differs from what they had in mind even though the ACs are met, transcribed at confirmation with
 > its 種別 and 扱い. It never blocks completion — `pre-pr` ⑧ and `complete-exec-plan` report the
 > points whose 扱い is 未定 (⚠️), and `gc` tallies them; a point to fix goes to the existing
@@ -261,10 +261,10 @@ flowchart TD
 > in (approved text, each test in product words, red before green, the re-anchor) and, for each
 > `[E2E]` AC, a demonstration from a real run at the sheet's commit. `[E2E]` ACs are confirmed by
 > seeing the flow work, functional ACs by reading the sheet. The sheet is a temporary file under
-> `.claude/views/`, put into the PR for a reviewer; it is never a confirmation itself. Its last
-> section also asks the **second question** — does anything differ from what you had in mind, the
-> ACs being met or not — and, for a plan with an `[E2E]` AC, invites trying one thing of the
-> human's own, off the script; the answer is recorded as the discrepancy record.
+> `.claude/views/`, put into the PR for a reviewer; it is never a confirmation itself. Its
+> 「確認してほしいこと」 block ends with the **second question** — does anything differ from what you
+> had in mind, the ACs being met or not — and, for a plan with an `[E2E]` AC, invites trying one
+> thing of the human's own, off the script; the answer is recorded as the discrepancy record.
 >
 > **Shared reference file (not a skill):** `create-requirements`, `create-spec`, `doc-review`,
 > `create-exec-plan` and `e2e-interaction.md` apply
