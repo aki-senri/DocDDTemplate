@@ -163,7 +163,7 @@ AC にも起点にも無い期待結果を **決める** 必要が生じた時�
 実装でき、1 回の確認で全 AC を確かめられる大きさ」で組む（`/create-exec-plan` の Q3f。大きさの目安に当たる
 プランは分割を問いにする）。単一ソースは `.claude/skills/complete-exec-plan/completion-boundary.md`。
 
-- **complete コミット**: 実装コミット（群）の後ろに、確認記録・frontmatter・`completed/` への移動・
+- **complete コミット**: 実装コミット（群）の後ろに、確認記録（と、そのとき転記した違和感の記録）・frontmatter・`completed/` への移動・
   CONTEXT.md の更新**だけ**を載せたコミットを積む。これが AI の作業と人の確認の境界になる。作成者は
   AI でもよく、条件は人の確認記録があることだけ（push は人の指示で）。
 - **人の確認記録**: plan の Decision Log に置く。AI が転記してよい根拠は、人がこのセッションで述べた

@@ -78,8 +78,14 @@ record counts」).
 |-----------------|--------|
 | A record that counts, covering every AC | Proceed |
 | No record, but the user said **in this session** that they confirmed every AC of the plan | Transcribe it with `根拠: 発言「<their words, verbatim>」` and proceed |
-| No record, but the PR carrying the plan is approved | Read the reviews (`gh pr view NN --json reviews`) and apply [`completion-boundary.md`](completion-boundary.md)「An approval covers the commit it was given on」「Whose approval counts」: the reviewer is the project's (`authorAssociation` `OWNER` / `MEMBER` / `COLLABORATOR`, not a bot or an app); their latest decisive review (`APPROVED` or `CHANGES_REQUESTED` — `COMMENTED` is skipped) is `APPROVED` and not dismissed; and it was given on the commit that carries the branch's last implementation change, or later. Then transcribe it with `根拠: PR #NN approve（…）` and proceed. If any of these fails, or you are unsure, it is not a confirmation — ask |
+| No record, but the PR carrying the plan is approved | Read the reviews (the command below the table — it leaves the review bodies out) and apply [`completion-boundary.md`](completion-boundary.md)「An approval covers the commit it was given on」「Whose approval counts」: the reviewer is the project's (`authorAssociation` `OWNER` / `MEMBER` / `COLLABORATOR`, not a bot or an app); their latest decisive review (`APPROVED` or `CHANGES_REQUESTED` — `COMMENTED` is skipped) is `APPROVED` and not dismissed; and it was given on the commit that carries the branch's last implementation change, or later. Then transcribe it with `根拠: PR #NN approve（…）` and proceed. If any of these fails, or you are unsure, it is not a confirmation — ask |
 | None of the above, or evidence covering only some ACs | **Stop.** Ask the user whether they have confirmed every AC of the plan, and how — and hand them the confirmation sheet with the question: the one `pre-pr` ⑧ wrote, or a regenerated one if it is gone or implementation changed after it ([`confirmation-sheet.md`](confirmation-sheet.md)). Do not proceed on a reply that does not say every AC was confirmed |
+
+```bash
+# who reviewed, with what decision, when, on which commit — no body: an approval is read off
+# these fields, and the text of a review by someone the project does not recognize stays unread
+gh pr view NN --json reviews --jq '.reviews | map({author: .author.login, authorAssociation, state, submittedAt, commit: .commit.oid})'
+```
 
 **A statement is about the state it was made on.** Once the user has decided, in this conversation,
 to fix something before completing (Step 2b, "Fix first"), what they said before that fix is not
@@ -125,16 +131,24 @@ skill asks on its own:
 | Step 2 has a record, and the question is not answered for this state | Ask once, before Step 3 — the question of `confirmation-sheet.md`「The second question」, naming the sheet's path when the sheet is there — and **end the turn there** |
 
 **The row is chosen once per run, and the question is put once.** When this skill asks — the third
-row, or Step 2 handing over the sheet — it waits for the user's next message. Whatever that message
-is, the skill then goes on: an answer is transcribed, and a message that gives only the confirmation,
-or is about something else, is not followed by the question a second time.
+row, or Step 2 handing over the sheet — it waits for the user's next message. **As far as the second
+question goes**, the skill then goes on whatever that message is: an answer is transcribed, and a
+message that says nothing of it is not followed by the question a second time. This does not loosen
+Step 2. While the confirmation itself is still missing, Step 2's rule holds — it does not proceed on
+a reply that does not say every AC was confirmed — and when it asks for the confirmation again, it
+does not repeat the second question.
+
+A confirmation Step 2 accepted from what the user said is written in Step 4, not before this wait: a
+"Fix first" answer (below) must be able to leave it unwritten. So if the run ends at the wait and the
+answer arrives in another session, that statement is not in hand there and the confirmation is asked
+again. That is the accepted cost — a repeated question, never a wrong record.
 
 **Write each point when it is stated.** Append its bullet to the plan's `## Decision Log` at once,
 as that section writes a point whose 種別 is still your proposal and whose 扱い nobody has given —
 unless the user gave either with the point. It does not wait for their reply or for Step 4: a run
 that ends here must still leave it in the file. In the same message, say which 種別 you proposed and
-ask for the 扱い, so the user answers once; what they then say is appended with that section's
-later-decision bullets. `なし` is written only when they said so. The bullet names whoever answered — on the PR path that can be the
+ask for the 扱い, so the user answers once — and wait for their next message, as above: one message,
+then go on. What they then say is appended with that section's later-decision bullets. `なし` is written only when they said so. The bullet names whoever answered — on the PR path that can be the
 reviewer (from the PR) and the user (in this session), each in a bullet of their own. **No reply, or
 a reply about something else, writes nothing more and the skill goes on**: this step never holds the
 completion, and a second request for an answer would turn the question into a gate.

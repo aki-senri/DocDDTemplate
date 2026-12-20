@@ -202,8 +202,8 @@ It lives in the plan's `## Decision Log`, one bullet per point, at the start of 
 - 違和感: なし — <答えた人>, YYYY-MM-DD
 ```
 
-| Bullet | When it is written |
-|--------|--------------------|
+| Bullet | Written when |
+|--------|--------------|
 | `- 違和感 N:` | The person stated a point that differs. One bullet per point, written **as soon as it is stated**, with what is known then: a 種別 nobody has confirmed carries `（AI の提案）`, and a 扱い nobody has given is `未定`. `N` counts up through the plan's log (1, 2, …) and is never reused — across a reopen too |
 | `- 違和感 N の種別:` | The person confirmed, or changed, the 種別 of point `N` after its bullet was written |
 | `- 違和感 N の扱い:` | The handling of point `N` was decided, or changed, after its bullet was written |
@@ -272,7 +272,7 @@ and no other:
 | Source | What counts |
 |--------|-------------|
 | This session | What the person says in the conversation |
-| The PR that carries the plan | A **review body or a PR comment** that a reviewer the project recognizes (「Whose approval counts」: `OWNER` / `MEMBER` / `COLLABORATOR`, not a bot or an app) wrote **in reply to the confirmation sheet** — answering the second question, or saying the result differs from what they had in mind. Written `— <reviewer>, <the comment's date>（PR #NN のコメント）` |
+| The PR that carries the plan | A **review body or a PR comment** that a reviewer the project recognizes (「Whose approval counts」: `OWNER` / `MEMBER` / `COLLABORATOR`, not a bot or an app) wrote **in reply to the confirmation sheet** — answering the second question, or saying the result differs from what they had in mind. Written `— <reviewer>, <the comment's date and time, to the minute>（PR #NN のコメント）` — the review's `submittedAt` or the comment's `createdAt` |
 
 On the PR, these are not sources, whatever they say: a comment by anyone else; an inline comment on
 a line of the diff (a remark about the code, not an answer to the sheet); and **anything the agent
@@ -295,19 +295,31 @@ The agent never infers a 違和感, and never infers its absence:
 
 **A PR comment is transcribed once, and for the state it was written on.**
 
-- A comment whose reviewer, PR and date already stand on a bullet with the same content — the same
-  quote, or `なし` — is not written again, however many times the PR is read.
-- A comment written **before the plan's last reopen** answered a state that no longer exists. If no
-  bullet has it yet, it is still transcribed — the point was made — with `（再オープン前）` after the
-  PR reference, and such a bullet does not count as an answer for the state being confirmed now
-  (**Which bullets are read**). When a reopen is decided *because of* what a reviewer wrote,
-  transcribe that first, so that it stands before the `- 再オープン:` bullet.
+- **Once.** A comment is the same comment when its reviewer, PR and time are the same. One that
+  already stands on a bullet is not written again, however many times the PR is read. A later
+  comment is a different one even when it says the same thing — a second `なし` after a reopen is a
+  new answer, and an earlier `（再オープン前）` bullet does not stand in its way.
+- **For the state it was written on.** A comment written before the plan's last reopen answered a
+  state that no longer exists. "Before" is read off the times: the comment's against that of the
+  commit that last moved the plan back into `active/` —
+
+  ```bash
+  git log -1 --diff-filter=AR --format=%cI main..HEAD -- exec-plans/active/<plan>.md
+  ```
+
+  (only for a plan whose log has a `- 再オープン:` bullet). If no bullet has such a comment yet, it
+  is still transcribed — the point was made — with `（再オープン前）` after the PR reference, and that
+  bullet does not count as an answer for the state being confirmed now (**Which bullets are read**).
+  When a reopen is decided *because of* what a reviewer wrote, transcribe that first, so that it
+  stands before the `- 再オープン:` bullet.
 
 Quote the words as they were said, with two adjustments for whoever reads the log:
 
 - **One line.** Every reader of the Decision Log takes a bullet at the start of a line as a record
   of its own (`- deferred:`, `- 再オープン:`, `- 人の確認:`), so the quote stays on the 違和感 bullet's
-  line — a line break in what was said is written ` / `.
+  line — a line break in what was said is written ` / `. The same goes for the bullet as a whole:
+  it is **one physical line through its 扱い, with no hard wrap**, however long. The reading
+  commands return the line a bullet starts on, and 種別 and 扱い stand at its end.
 - **No `AC-NNN:` inside the quote.** `spec-gate.py` and `run-tests` read every `AC-NNN:` in a plan
   as a criterion, so an AC ID followed by a colon is written with a full-width colon (`AC-003：`).
 
@@ -324,7 +336,9 @@ also appended to a plan already in `completed/`.
 
 **After the complete commit, nothing reads the PR again.** `complete-exec-plan` Step 2b is the one
 step that reads the PR's reviews and comments. An answer a reviewer writes there afterwards is
-recorded when a human tells the agent about it — or asks it to read the PR — and not otherwise.
+recorded when a human tells the agent about it — or asks it to read the PR — and not otherwise,
+unless the plan is reopened: the Step 2b of the completion that follows reads the PR again and
+transcribes it, marked `（再オープン前）`.
 
 This record covers what is said up to the merge; where a 違和感 noticed after the merge is recorded
 is not defined here.
@@ -523,7 +537,11 @@ The reopen commit carries only:
    When the reopen answers a 違和感 — something a person said differs from what they had in mind —
    that point's bullet is written **before** this one (**The discrepancy record**), so that it reads
    as said about the state being left, not the one being reopened. If that bullet is not committed
-   yet, it rides in this commit: it is the one other thing the reopen commit may carry.
+   yet, it rides in this commit — and so do the `- 人の決定:` bullet that names the AC the fix
+   stands on, and a rewritten or added AC line with its `## Sources` row, when the human has already
+   decided them (**Fixing a point in this version**). All of these are changes to the plan file,
+   which is what this commit is. Decided after the reopen, they are ordinary edits to the active
+   plan, made before the implementation they allow.
 4. The ACs whose behaviour the fix changes set back to `- [ ]`. ACs the fix does not change stay
    `- [x]`; a fix that changes no AC's behaviour (a refactor, a wording fix) unchecks none.
 5. The priority-task update in `docs/07_ai_context/CONTEXT.md`

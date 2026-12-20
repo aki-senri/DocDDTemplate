@@ -465,7 +465,8 @@ record of what the human said, not progress (⑥ still does not edit a completed
 append is committed is in that section (「When it is written」).
 
 Whatever the row above — ACs left after a reopen, a plan already in `completed/` — read the plan's
-違和感 bullets with the command in that section and report the points whose 扱い is `未定`:
+違和感 bullets with the first command of that section's 「Which bullets are read」 and report the points
+whose 扱い is `未定`:
 
 ```
 Discrepancies:
