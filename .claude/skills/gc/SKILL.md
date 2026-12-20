@@ -325,7 +325,7 @@ Run the `update-context` skill.
 - Decisions resting on a superseded observation (candidates): {count}
   - ADR-007 (採用) cites docs/00_project/research/payment-law.md (deprecated 2026-10-01: 変化あり → payment-law-2026.md) — no 影響 line, or 未決
 
-- Discrepancy tally (違和感 — counts only; the words are in the plans):
+- Discrepancy tally (違和感 — counts only; the words are in the plans. The 種別 and 扱い labels below are the values of `completion-boundary.md`「The discrepancy record」 — use that section's values if they differ):
   - Plans read: {count} — 違和感の点があるプラン: {count} / 人の確認あり・違和感の記録なし: {count}
   - 「なし」の回答: {n} 回
   - Points by 種別: 言っていなかった {n} / 言ったが落ちた {n} / 書かれていない所を AI が選んだ {n} / その他 {n}（うち AI の提案のまま {n}）

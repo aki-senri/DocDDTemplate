@@ -627,8 +627,10 @@ halt with (d).
   of Step 4b, and what is left to the human — **confirming every AC, then `complete-exec-plan` on this
   branch before the merge** — and carries the confirmation sheet Step 4b wrote (`pre-pr` ⑧), so a
   reviewer confirms from it ([`../complete-exec-plan/confirmation-sheet.md`](../complete-exec-plan/confirmation-sheet.md)).
-  The sheet's 「確認してほしいこと」 block ends with the second question (does anything differ from
-  what the reviewer had in mind), so the PR body carries it to the reviewer. The loop writes no
+  The sheet goes in as that file's 「Where the sheet is written, and where a reviewer reads it」
+  says for a PR — beginning with its marker line. Its 「確認してほしいこと」 block ends with the second
+  question (does anything differ from what the reviewer had in mind), so the PR body carries it to
+  the reviewer. The loop writes no
   `違和感` bullet: an answer comes after the handoff, and is transcribed then under
   [`../complete-exec-plan/completion-boundary.md`](../complete-exec-plan/completion-boundary.md)
   「The discrepancy record」.

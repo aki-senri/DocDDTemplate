@@ -91,7 +91,7 @@ flowchart TD
 
     subgraph GC_PHASE["Periodic Maintenance (weekly)"]
         GC_WAIT["Standby"]
-        GC["/gc\n① Full scan: check-doc-freshness\n② Full scan: check-invariants\n③ Full scan: check-doc-invariants\n④ Document lifecycle cleanup\n  (+ research notes due for a recheck\n  that a current decision cites — candidates)\n⑤ update-context\n⑥ Generate GC report"]
+        GC["/gc\n① Full scan: check-doc-freshness\n② Full scan: check-invariants\n③ Full scan: check-doc-invariants\n④ Document lifecycle cleanup\n  (+ research notes due for a recheck\n  that a current decision cites — candidates;\n  + 違和感 tally, counts only)\n⑤ update-context\n⑥ Generate GC report"]
         GC_WAIT -->|Weekly or after large merge| GC
         GC --> GC_WAIT
     end
@@ -210,7 +210,8 @@ flowchart TD
 > differs from what they had in mind even though the ACs are met, transcribed at confirmation with
 > its 種別 and 扱い. It never blocks completion — `pre-pr` ⑧ and `complete-exec-plan` report the
 > points whose 扱い is 未定 (⚠️), and `gc` tallies them; a point to fix goes to the existing
-> procedures (reopening before the merge, 変更のルーティング).
+> procedures (reopening before the merge, 変更のルーティング) once the human has named the AC the
+> fix stands on.
 > `complete-exec-plan` applies it (entry condition, commit, reopen), `pre-pr` ⑦ reports against it
 > (❌ only for implementation changed after the complete commit, or an unchecked AC inside the
 > completed plan), `docode-review` and `pre-pr` find

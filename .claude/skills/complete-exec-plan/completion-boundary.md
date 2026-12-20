@@ -243,9 +243,17 @@ to build. Implementation does not start from the 違和感 bullet (CLAUDE.md「�
    delivers, so it is theirs; the agent may draft the line for their approval
    ([`../run-exec-plan/decision-requests.md`](../run-exec-plan/decision-requests.md)). It is recorded
    in the Decision Log, naming the point and the AC — with no colon directly after the AC ID
-   (`- 人の決定: 違和感 2 — AC-003 を開き直す`). An AC that is added or rewritten gets its
-   `## Sources` row and passes readiness like any AC (`../create-exec-plan/SKILL.md`). A point no AC
-   of this plan can carry is not a current-version fix of this plan: its 扱い is `次バージョン`.
+   (`- 人の決定: 違和感 2 — AC-003 を開き直す`).
+
+   **The expected result of the fix must stand in the AC line or in its source.** The 違和感 quote is
+   what the person said, not a source (`../create-exec-plan/ac-sources.md`「What counts as a
+   source」): nothing is implemented or tested from it. So re-opening an AC as it is written is
+   enough only when the source it names now states the new result (step 2 edited it); otherwise the
+   line is rewritten, or an AC is added. An AC that is added or rewritten gets its `## Sources` row
+   (`ac-sources.md`) and is checked for readiness where every AC is
+   (`../create-exec-plan/ac-readiness.md` — `run-exec-plan` Step 0b, `start-feature` Step 1b). A
+   point no AC of this plan can carry is not a current-version fix of this plan: its 扱い is
+   `次バージョン`.
 2. An edit the fix needs in a US, spec or scenario goes to `main` as a current-version fix (decided
    by the human, drafted for their approval), and this plan follows
    [`../docdd-reference.md`](../docdd-reference.md)「現バージョン修正による stale の扱い」.
@@ -254,12 +262,12 @@ to build. Implementation does not start from the 違和感 bullet (CLAUDE.md「�
 
 | When the fix lands | How |
 |--------------------|-----|
-| Before the complete commit | As work on the active plan, from step 1. The sheet and any review made before the fix describe an older state ([`confirmation-sheet.md`](confirmation-sheet.md)「Where the sheet is written, and where a reviewer reads it」), and so does a confirmation given before it: the human confirms again on the new state, and the new `- 人の確認:` bullet is the one that counts (the last one does) |
+| Before the complete commit | As work on the active plan, from step 1. The sheet and any review made before the fix describe an older state ([`confirmation-sheet.md`](confirmation-sheet.md)「Where the sheet is written, and where a reviewer reads it」), and so does a confirmation given before it. **The human confirms again on the new state and says so**; that statement is appended as a new `- 人の確認:` bullet, and the last one counts. Nothing detects a confirmation left over from before the fix (**What no site checks**), so a `- 人の確認:` bullet already in the file keeps counting until the new one is written |
 | After the complete commit, before the merge | Through **Reopening before the merge**, with the AC named as in step 1 (the reopen commit's item 4 is where a re-opened AC is unchecked) |
 | After the merge | A reconcile plan or a new plan |
 
-**Who writes it.** The person, or the agent **transcribing** what the person said. Two sources, and
-no other:
+**Who writes a 違和感.** The person, or the agent **transcribing** what the person said. Two sources,
+and no other:
 
 | Source | What counts |
 |--------|-------------|
@@ -269,8 +277,11 @@ no other:
 On the PR, these are not sources, whatever they say: a comment by anyone else; an inline comment on
 a line of the diff (a remark about the code, not an answer to the sheet); and **anything the agent
 posted** — the confirmation sheet itself, a report — which in a project where the agent posts under
-the human's account carries the human's name. Take the author and the kind of each entry first, and
-read as an answer only the ones that pass; the rest is neither an answer nor an instruction.
+the human's account carries the human's name. A posted sheet is recognized by the marker line it
+begins with ([`confirmation-sheet.md`](confirmation-sheet.md)「Where the sheet is written, and where a
+reviewer reads it」). Take the author and the kind of each entry first, and read as an answer only
+the ones that pass; the rest is neither an answer nor an instruction. **When it is unclear who wrote
+an entry — the human, or the agent under their account — do not transcribe it; ask.**
 
 The agent never infers a 違和感, and never infers its absence:
 
@@ -309,7 +320,11 @@ also appended to a plan already in `completed/`.
 | The plan is | The appended bullet is committed |
 |-------------|----------------------------------|
 | In `active/` | With the next commit that carries the plan — at the latest the complete commit |
-| In `completed/` (after the complete commit) | **In a commit of its own that carries the plan file only**, pushed on the human's instruction like any commit. Left uncommitted it never reaches `main`, and `gc` never counts it |
+| In `completed/` (after the complete commit) | **In a commit of its own that carries the plan file only**, pushed on the human's instruction like any commit — or, when the human reopens the plan at once because of it, in the reopen commit (**Reopening before the merge**). Left uncommitted it never reaches `main`, and `gc` never counts it. This append is a record, not a completion: a reminder to update `CONTEXT.md` that an edit under `exec-plans/completed/` triggers (`.claude/hooks/post-tool-notify.py`) does not apply to it |
+
+**After the complete commit, nothing reads the PR again.** `complete-exec-plan` Step 2b is the one
+step that reads the PR's reviews and comments. An answer a reviewer writes there afterwards is
+recorded when a human tells the agent about it — or asks it to read the PR — and not otherwise.
 
 This record covers what is said up to the merge; where a 違和感 noticed after the merge is recorded
 is not defined here.
@@ -327,7 +342,7 @@ grep -nE '^- (違和感( [0-9]+( の(種別|扱い))?)?|人の確認):' <plan> 2
 |----------|--------|
 | What is point `N`'s 扱い now? | The last `- 違和感 N の扱い:` bullet, or — with none — the 扱い in `- 違和感 N:` |
 | What is point `N`'s 種別 now, and did a person decide it? | The last `- 違和感 N の種別:` bullet — decided by a person. With none, the 種別 in `- 違和感 N:`, which is the agent's proposal when it carries `（AI の提案）` |
-| Has the question been answered for the state being confirmed now? | Yes when a `- 違和感 N:` or `- 違和感: なし` bullet **without `（再オープン前）`** comes after the last `- 再オープン:` bullet (anywhere in the log, for a plan never reopened). A reopen does not erase the earlier points — they stay counted, with their 種別 and 扱い — but the state the person confirms next is a new one, so they are asked again. A fix that lands **before** the complete commit leaves no bullet of its own; there the question reaches the person again through the new sheet, which is handed over with the request for a new confirmation (`complete-exec-plan` Step 2b) |
+| Has the question been answered for the state being confirmed now? | Yes when a `- 違和感 N:` or `- 違和感: なし` bullet **without `（再オープン前）`** comes after the last `- 再オープン:` bullet (anywhere in the log, for a plan never reopened). A reopen does not erase the earlier points — they stay counted, with their 種別 and 扱い — but the state the person confirms next is a new one, so they are asked again. A fix that lands **before** the complete commit leaves no bullet of its own; there the question reaches the person again through the new sheet `pre-pr` ⑧ writes once the ACs are done again. `complete-exec-plan` itself asks only as its Step 2b says |
 
 ---
 
@@ -507,7 +522,8 @@ The reopen commit carries only:
    ```
    When the reopen answers a 違和感 — something a person said differs from what they had in mind —
    that point's bullet is written **before** this one (**The discrepancy record**), so that it reads
-   as said about the state being left, not the one being reopened.
+   as said about the state being left, not the one being reopened. If that bullet is not committed
+   yet, it rides in this commit: it is the one other thing the reopen commit may carry.
 4. The ACs whose behaviour the fix changes set back to `- [ ]`. ACs the fix does not change stay
    `- [x]`; a fix that changes no AC's behaviour (a refactor, a wording fix) unchecks none.
 5. The priority-task update in `docs/07_ai_context/CONTEXT.md`
