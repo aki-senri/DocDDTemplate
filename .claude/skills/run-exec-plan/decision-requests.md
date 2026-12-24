@@ -85,7 +85,7 @@ the human stated, in this conversation.
 | A **deferral** and its lifting (`e2e-interaction.md`「Deferring a plan, and lifting it」) | To defer, until which `spec/<label>`, and why — and later, to lift it | The `- deferred:` / `- deferred 解除:` bullet |
 | An **old-layout scenario migration** (`check-doc-invariants` DOC-INV-006) | Which scenarios to move, and when | The new `docs/01-02_e2e/E2E-NNN_*.md` files, the removal of the blocks from the spec, and the repointing of every active plan's `## Sources` row that names them — one change |
 | An **AC rewrite** after NOT READY | The rewritten criterion — chosen from drafted rewrites, or in the human's own words | The AC line and the Decision Log record |
-| The **AC a fix for a 違和感 stands on** (`../complete-exec-plan/completion-boundary.md`「Fixing a point in this version」) | Whether to fix it in this version at all, which AC carries the fix — re-opened, rewritten or added — and the expected result, where the AC line and its source do not state it yet | The AC line and its `## Sources` row, the `- 人の決定:` record, and the edit to a US or spec when the human routes the result there. Never from the 違和感 quote alone: the quote is what was said, not a source |
+| The **AC a fix for a 違和感 stands on** (`../complete-exec-plan/completion-boundary.md`「Fixing a point in this version」) | Whether to fix it in this version at all, which AC carries the fix — re-opened, rewritten or added — and the expected result, where the AC line and its source do not state it yet | The AC line and its `## Sources` row, the `- 人の決定（違和感 N）:` record, and the edit to a US or spec when the human routes the result there. Never from the 違和感 quote alone: the quote is what was said, not a source |
 
 ---
 

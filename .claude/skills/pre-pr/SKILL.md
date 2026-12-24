@@ -403,7 +403,7 @@ and every row blocks until the cause is fixed. The table describes what it repor
 |-------------------|---------|
 | The branch has **not started** the plan — it only adds it, or re-opens ACs in it with the spec fix that re-opens them: no AC goes to `- [x]` **and** nothing changed outside `exec-plans/` and `docs/` (「A plan this branch has not started」 — both checks, working tree included) | ➖ nothing to confirm yet — not an intermediate state. A branch that changed code but ticked no box is not this row, and neither is a documentation-only plan whose branch changed `docs/` with no box ticked: both are the ⚠️ row below |
 | No plan found, the branch changed something outside `exec-plans/` and `docs/`, and no commit message carries a `Spec-Override:` trailer | ⚠️ **does not block by itself** — "プランが特定できない". Ask the human which plan the change implements; until then ⑤ covers every active plan (「A change with no plan」) |
-| In `active/`, every AC `- [x]` | ℹ️ **not completed yet — does not block.** PR creation is fine (the second path completes after review); the merge waits for the human confirmation and the complete commit on this branch |
+| In `active/`, every AC `- [x]` | ℹ️ **not completed yet — does not block.** PR creation is fine (the second path completes after review); the merge waits for the human confirmation (for a documentation-only plan, their delegation of the AC check also counts — `completion-boundary.md`「Delegating the check of the ACs」) and the complete commit on this branch |
 | In `active/`, some ACs still `- [ ]` | ⚠️ **intermediate state — does not block PR creation**, but the branch is not merged like this. Finish the plan, or the human splits it (「When part of a plan has to merge before the rest」) |
 | Moved to `completed/` in the working tree but **not committed** | ℹ️ **does not block.** A `complete-exec-plan` run stopped before its commit; resume it (its Step 1) — there is no boundary to check against yet |
 | Moved to `completed/` on this branch, no implementation change after the boundary | ✅ |
@@ -424,7 +424,7 @@ an unchecked box are read from git and the plan file, not judged from prose. The
 first ⚠️ row do not block because running this skill before the complete commit is the normal order,
 and the plan's state then is exactly what they describe; the second ⚠️ needs a reading of the section.
 
-**Do not reopen the plan or write a confirmation record here.** Report; reopening withdraws the
+**Do not reopen the plan or write a confirmation record — or a delegation record — here.** Report; reopening withdraws the
 human's confirmation and is theirs to decide, and the record is theirs to give.
 
 ---
@@ -460,9 +460,19 @@ later is appended. Never infer one, and never infer `なし`. The confirmation i
 written here (⑦): `complete-exec-plan` transcribes it. On the `run-exec-plan` Step 4b call nobody is
 there to answer: nothing is written.
 
-This is the one thing ⑧ appends to a plan, and it does so for a plan already in `completed/` too: a
-record of what the human said, not progress (⑥ still does not edit a completed plan). How such an
-append is committed is in that section (「When it is written」).
+A repeated "nothing differs" for a state that already has an answer is not written again (that
+section's bullet table). And when the human gives a point the 扱い `現バージョン修正` here, say what
+that section prescribes wherever it is recorded: what they confirmed so far was the state before
+the fix, and after it they confirm again and say so.
+
+⑧ also **marks a fix as made**, and does so **before it generates the sheet** — the sheet's order
+depends on it: for a point whose fix stands on an AC that is `- [x]` again and that has no fix mark
+yet, append the mark as that section's 「Fixing a point in this version」 step 4 says — a fact read
+off the plan, written on the `run-exec-plan` Step 4b call too (bookkeeping in `exec-plans/`, like ⑥).
+
+These are the only things ⑧ appends to a plan, and it does so for a plan already in `completed/`
+too: records of what the human said and of what the plan shows, not progress (⑥ still does not edit
+a completed plan). How such an append is committed is in that section (「When it is written」).
 
 Whatever the row above — ACs left after a reopen, a plan already in `completed/` — read the plan's
 違和感 bullets with the first command of that section's 「Which bullets are read」 and report the points
@@ -515,7 +525,7 @@ it would teach people not to say it. A plan with no 違和感 bullets, and a pla
 ⑧ confirmation     : 📄 .claude/views/YYYY-MM-{name}.confirm.md（{commit} 時点）
                      / ➖ 確認対象なし（AC が残る・complete 済み・プラン無し）
   └ 違和感         : ⚠️ 扱いが未定 {n} 件（違和感 N, …） (does not block)
-                     / ✅ 未定なし（記録 {n} 件）  / ➖ 記録なし
+                     / ✅ 未定なし（記録 {n} 件{、修正済みと記録 {k} 件}）  / ➖ 記録なし
 
 ---
 {If there are issues, list specific fix instructions here}

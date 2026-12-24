@@ -116,7 +116,7 @@ DocDD は責任を分ける ── **「決定」は人、「実行」は AI**�
 | `start-feature` | 実装開始前の確認・**AC readiness の再検査**・`## Sources` が指す US / spec の読み込み・ブランチ名決定（機能ごとに一度。手動の経路で使い、`run-exec-plan` は準備を自分で行う） |
 | `run-exec-plan` | ループ開始前に **AC readiness** を検査（NOT READY があれば開始せず HALT）し、`[E2E]` のテストを赤で配置してから、AC を1つずつ自走実装（**起点を読む**→**テストを先に赤で置く**→実装→テスト→修正→**spec 該当節へ再アンカー**→次）。停止条件でのみ HALT（opt-in）。起動1回で準備（`start-feature` 相当）も行い、`docode-review` の後に `pre-pr` を回す。「PR まで」で起動すれば push して**ドラフト** PR を作る。HALT は選択肢・推奨・選んだ場合の差分つきの決定依頼で出す |
 | `pre-pr` | PR前の総合チェック（invariants / doc-freshness / doc-invariants / review_checklist / run-tests / exec-plan更新 / 完了の境界） |
-| `complete-exec-plan` | 人が全 AC を確認した記録を入口条件に、実行計画を `active/` から `completed/` へ移動し、実装ブランチに **complete コミット**（AI の作業と人の確認の境界）を積む。マージ前・実装と同じ PR |
+| `complete-exec-plan` | 人が全 AC を確認した記録（ドキュメントだけのプランでは、人が AC の照合を AI に委ねた記録でもよい）を入口条件に、実行計画を `active/` から `completed/` へ移動し、実装ブランチに **complete コミット**（AI の作業と人の確認の境界）を積む。マージ前・実装と同じ PR |
 | `promote-spec` | 次バージョン仕様（`spec/<label>` ブランチ）を現ターゲットへ昇格（スプリント境界） |
 | `gc` | 定期ガベージコレクション（ドキュメント・アーキテクチャの健全性チェック。週次） |
 

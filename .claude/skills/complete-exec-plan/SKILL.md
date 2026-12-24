@@ -24,6 +24,8 @@ disable-model-invocation: true
 > - Every acceptance criterion is `- [x]`
 > - **A human has confirmed every AC, and the record of it is in the plan or its evidence is in
 >   hand** — see [`completion-boundary.md`](completion-boundary.md)「The human confirmation record」.
+>   For a documentation-only plan the human may instead delegate the AC-by-AC check to the agent
+>   (「Delegating the check of the ACs」); they are never asked to.
 >   A merged PR is not required, and not the condition.
 
 The meaning of `completed`, the record format, the complete commit, the merge condition and the
@@ -64,21 +66,23 @@ nothing, fall back to listing `exec-plans/active/`.
   the checks of Step 3 no longer describe the tree as it is now. Undo the uncommitted completion and
   start again: `git mv` the file back to `exec-plans/active/`, set `status: active` and empty
   `completed:`, remove the uncommitted completion entry from the Progress Log, and revert the
-  uncommitted `CONTEXT.md` change. **Keep a `- 人の確認:` bullet, and every bullet beginning
-  `- 違和感`,** that the moved file carries — Step 2 then finds the confirmation and does not ask
-  again, and Step 2b finds what was already answered. Select that plan
+  uncommitted `CONTEXT.md` change. **Keep a `- 人の確認:` bullet — or a `- 確認の委任:` bullet with the
+  agent's check — and every bullet beginning `- 違和感`,** that the moved file carries — Step 2 then
+  finds what completion rests on and does not ask again, and Step 2b finds what was already answered. Select that plan
 
 ### Step 2: Confirm the human confirmation record
 
-Look in the plan's `## Decision Log` for the record that counts — the last `- 人の確認:` bullet
-after the last `- 再オープン:` bullet ([`completion-boundary.md`](completion-boundary.md)「Which
-record counts」).
+Look in the plan's `## Decision Log` for the record that counts — the last `- 人の確認:` bullet, or
+for a documentation-only plan the delegation record (the `- 確認の委任:` bullet **with** the agent's
+check after it), after the last `- 再オープン:` bullet
+([`completion-boundary.md`](completion-boundary.md)「Which record counts」).
 
 | What is in hand | Action |
 |-----------------|--------|
 | A record that counts, covering every AC | Proceed |
 | No record, but the user said **in this session** that they confirmed every AC of the plan | Transcribe it with `根拠: 発言「<their words, verbatim>」` and proceed |
 | No record, but the PR carrying the plan is approved | Read the reviews (the command below the table — it leaves the review bodies out) and apply [`completion-boundary.md`](completion-boundary.md)「An approval covers the commit it was given on」「Whose approval counts」: the reviewer is the project's (`authorAssociation` `OWNER` / `MEMBER` / `COLLABORATOR`, not a bot or an app); their latest decisive review (`APPROVED` or `CHANGES_REQUESTED` — `COMMENTED` is skipped) is `APPROVED` and not dismissed; and it was given on the commit that carries the branch's last implementation change, or later. Then transcribe it with `根拠: PR #NN approve（…）` and proceed. If any of these fails, or you are unsure, it is not a confirmation — ask |
+| No record, but the user said **in this session** that the agent may check the ACs itself — or the plan carries a `- 確認の委任:` bullet with no check after it | Apply [`completion-boundary.md`](completion-boundary.md)「Delegating the check of the ACs」. When its three conditions hold — the plan is documentation-only, the independent review found nothing of Medium severity or above on this state, and the human said so — check every AC against the files at this commit, one by one, and proceed with the delegation record and the per-AC check in hand (both are written in Step 4). When one does not hold: say which, and ask for the confirmation. **Never offer this.** This skill asks for the confirmation; a delegation is what the user may answer, not what the skill suggests |
 | None of the above, or evidence covering only some ACs | **Stop.** Ask the user whether they have confirmed every AC of the plan, and how — and hand them the confirmation sheet with the question: the one `pre-pr` ⑧ wrote, or a regenerated one if it is gone or implementation changed after it ([`confirmation-sheet.md`](confirmation-sheet.md)). Do not proceed on a reply that does not say every AC was confirmed |
 
 ```bash
@@ -94,7 +98,7 @@ newer statement in hand is always appended as a new bullet, even when an older `
 is in the file — the last one counts. What this skill cannot see is a bullet left in the file from
 before a fix decided in an earlier session: it reads as a record that counts
 ([`completion-boundary.md`](completion-boundary.md)「What no site checks」), which is why Step 2b
-reports the points whose 扱い is `現バージョン修正`.
+reports the points whose 扱い is `現バージョン修正` and that are not marked as fixed.
 
 Never write the record from anything else — not from green tests, a `pre-pr` pass, a
 `docode-review` verdict, the confirmation sheet's existence, or the user's silence. The record's
@@ -109,26 +113,44 @@ The confirmation says every AC was built as written. Whether the result is what 
 is a separate question with a separate record — the 違和感 bullets of
 [`completion-boundary.md`](completion-boundary.md)「The discrepancy record」. Everything about the
 record — its bullets, who may be transcribed, what on a PR counts — is defined there; this step is
-when it is applied. Read the plan's bullets with the command there (「Which bullets are read」), and
-when the plan's PR is open its review bodies and PR comments,
-taking only the entries that section's 「Who writes a 違和感」 admits — filter on the author before any
-body is read:
+when it is applied. **A delegation (Step 2) does not cover this question**: only the human can answer
+it, and it is asked as below whichever way Step 2 was passed.
+
+In order — the step has at most three waits, of one message each, and never holds the completion:
+
+1. **Read** the plan's 違和感 bullets and, when its PR is open, the PR entries that count.
+2. **Transcribe** every answer in hand, and **mark as made** any fix whose AC is done again.
+3. **Ask the second question** — only when the table below says so — and wait one message.
+4. For each point stated: **write it at once**, ask for its 扱い, and wait one message.
+5. For a 扱い `現バージョン修正` given in this run: say what it means, **ask the one question about
+   the fix**, and wait one message.
+6. **Report** the ⚠️ lines and go on to Step 3 — unless the answer at 5 was "Fix first".
+
+**1 — Read.** The plan's bullets with the first command of that section's 「Which bullets are read」.
+When the plan's PR is open, its review bodies and PR comments, taking only the entries that section's
+「Who writes a 違和感」 admits — the author is filtered, and a posted sheet dropped by its marker line,
+before any body is read:
 
 ```bash
-gh pr view NN --json reviews,comments --jq '[.reviews[], .comments[]] | map(select(.authorAssociation == "OWNER" or .authorAssociation == "MEMBER" or .authorAssociation == "COLLABORATOR"))'
+gh pr view NN --json reviews,comments --jq '[.reviews[], .comments[]] | map(select((.authorAssociation == "OWNER" or .authorAssociation == "MEMBER" or .authorAssociation == "COLLABORATOR") and ((.body // "") | startswith("[docdd:confirmation-sheet]") | not)))'
 ```
 
-Then drop what a bot or an app wrote and what begins with a posted sheet's marker line.
+What the command cannot tell is yours to drop: an entry a bot or an app wrote, and a sheet posted
+before the marker existed. When it is unclear who wrote an entry, do not transcribe it; ask.
 
-**An answer in hand is always transcribed** — what the user says in this session, or an admitted
-entry on the PR that no bullet has yet — whatever the table says. The table decides only whether this
-skill asks on its own:
+**2 — Transcribe, and mark fixes.** **An answer in hand is always transcribed** — what the user says in this session, or an admitted
+entry on the PR that no bullet has yet — whatever the table below says. The one thing not written
+is a repeated "nothing differs" for a state that already has an answer (step 4). Then, for each point whose
+fix stands on an AC that is done again, append the fix mark as that section's 「Fixing a point in
+this version」 step 4 says: a fact read off the plan, not a decision.
+
+**3 — Ask the second question.** The table decides only whether this skill asks on its own:
 
 | State | Does the skill ask? |
 |-------|---------------------|
-| Step 2 is asking for the confirmation (no record that counts) | The sheet it hands over carries the second question ([`confirmation-sheet.md`](confirmation-sheet.md)「The second question」): it is asked with the confirmation, in the same message |
-| Step 2 has a record, and the question is answered for this state (「Which bullets are read」) | No |
-| Step 2 has a record, and the question is not answered for this state | Ask once, before Step 3 — the question of `confirmation-sheet.md`「The second question」, naming the sheet's path when the sheet is there — and **end the turn there** |
+| Step 2 is asking for the confirmation (nothing that counts, in the file or in hand) | The sheet it hands over carries the second question ([`confirmation-sheet.md`](confirmation-sheet.md)「The second question」): it is asked with the confirmation, in the same message. When the state already has an answer, say so instead of putting the question bare — 「前に『なし』と記録済みです（<日付>）。その後に変わった点があれば教えてください」, or name the points already recorded |
+| Step 2 has a confirmation or a delegation — in the file, or in hand from this session — and the question is answered for this state (「Which bullets are read」) | No |
+| Step 2 has a confirmation or a delegation, and the question is not answered for this state | Ask once, before Step 3 — the question of `confirmation-sheet.md`「The second question」, naming the sheet's path when the sheet is there — and **end the turn there** |
 
 **The row is chosen once per run, and the question is put once.** When this skill asks — the third
 row, or Step 2 handing over the sheet — it waits for the user's next message. **As far as the second
@@ -143,31 +165,20 @@ A confirmation Step 2 accepted from what the user said is written in Step 4, not
 answer arrives in another session, that statement is not in hand there and the confirmation is asked
 again. That is the accepted cost — a repeated question, never a wrong record.
 
-**Write each point when it is stated.** Append its bullet to the plan's `## Decision Log` at once,
+**4 — Write each point when it is stated.** Append its bullet to the plan's `## Decision Log` at once,
 as that section writes a point whose 種別 is still your proposal and whose 扱い nobody has given —
 unless the user gave either with the point. It does not wait for their reply or for Step 4: a run
 that ends here must still leave it in the file. In the same message, say which 種別 you proposed and
 ask for the 扱い, so the user answers once — and wait for their next message, as above: one message,
-then go on. What they then say is appended with that section's later-decision bullets. `なし` is written only when they said so. The bullet names whoever answered — on the PR path that can be the
+then go on. What they then say is appended with that section's later-decision bullets. `なし` is written only when they said so — and not a second time for a state that already has an
+answer (that section's bullet table). The bullet names whoever answered — on the PR path that can be the
 reviewer (from the PR) and the user (in this session), each in a bullet of their own. **No reply, or
 a reply about something else, writes nothing more and the skill goes on**: this step never holds the
 completion, and a second request for an answer would turn the question into a gate.
 
-Then report — from this run or an earlier one — the points whose 扱い is `未定`, and the points
-whose 扱い is `現バージョン修正`:
-
-```
-⚠️ 扱いが未定の違和感: 2 件（違和感 1, 違和感 3）— 完了は止めません。決める場合は扱いを教えてください
-⚠️ 「現バージョン修正」と決めた違和感: 1 件（違和感 2）— 完了は止めません。プランにある確認は、その修正より前のものかもしれません（そうなら、もう一度確認してそう言ってください）。修正がまだなら、マージ前は再オープン、マージ後は reconcile か新しいプランで扱います
-```
-
-The second line is there because nothing else at this point says a fix was decided, and nothing
-detects a confirmation given before it (`completion-boundary.md`「What no site checks」).
-
-Both lines are reports. Neither is a question, and the skill goes on to Step 3 after them.
-
-**The one question about a fix, asked once.** When the user gives a point the 扱い `現バージョン修正`
-**in this run**, say what that means for this commit and ask which they want — once, in the message
+**5 — The one question about a fix, asked once.** When the user gives a point the 扱い `現バージョン修正`
+**in this run**, say what that means — the sentence that section prescribes wherever this 扱い is
+recorded — and ask which they want for this commit — once, in the message
 that records the 扱い — and wait for their next message:
 
 | The user's answer | What this run does |
@@ -177,9 +188,22 @@ that records the 扱い — and wait for their next message:
 | Complete and merge, fix afterwards | Go on; the fix is a reconcile plan or a new plan after the merge |
 | **No answer, or an answer about something else** | **Go on** — the same as "complete now". The point stays in the plan with its 扱い, and the fix reaches the plan through a reopen or after the merge when the human asks for it |
 
-It is not asked again: in a later run the point is only in the ⚠️ report above. The skill proceeds
+It is not asked again: in a later run the point is only in the ⚠️ report below. The skill proceeds
 as the user says and does not choose for them; with no answer it does what it would have done had the
 point not been stated.
+
+**6 — Report.** From this run or an earlier one: the points whose 扱い is `未定`, and the points whose
+扱い is `現バージョン修正` and that are not marked as fixed (「Which bullets are read」):
+
+```
+⚠️ 扱いが未定の違和感: 2 件（違和感 1, 違和感 3）— 完了は止めません。決める場合は扱いを教えてください
+⚠️ 「現バージョン修正」と決めて、このプランでまだ直されていない違和感: 1 件（違和感 2）— 完了は止めません。プランにある確認は、その修正より前のものかもしれません（そうなら、もう一度確認してそう言ってください）。修正がまだなら、マージ前は再オープン、マージ後は reconcile か新しいプランで扱います
+```
+
+The second line is there because nothing else at this point says a fix was decided, and nothing
+detects a confirmation given before it (`completion-boundary.md`「What no site checks」).
+
+Both lines are reports. Neither is a question, and the skill goes on to Step 3 after them.
 
 ### Step 3: Re-run the blocking checks
 
@@ -226,8 +250,9 @@ and proceed. Do not write the criterion here.
 
 Update and move the target file in the following order.
 
-1. If the confirmation record was transcribed in Step 2, append it to the `## Decision Log` (the
-   違和感 bullets of Step 2b are already there, and ride in the same commit)
+1. If the confirmation record was transcribed in Step 2 — or the delegation record and the per-AC
+   check were made there — append it to the `## Decision Log` (the 違和感 bullets of Step 2b are
+   already there, and ride in the same commit)
 2. Update the frontmatter:
    ```yaml
    ---
@@ -241,6 +266,8 @@ Update and move the target file in the following order.
    ### YYYY-MM-DD
    - All acceptance criteria met and confirmed by <確認者> (<方法>). Transitioned plan to completed status.
    ```
+   For a delegated plan: `All acceptance criteria met. Checked by the agent on <委ねた人>'s
+   delegation (documentation-only). Transitioned plan to completed status.`
 4. Move the file to `exec-plans/completed/` (create it if it doesn't exist) with `git mv`, so the
    history shows a move
 
@@ -276,6 +303,10 @@ complete: <plan file name without .md>（確認: <確認者>, <方法>）
 Confirmed-by: <確認者>
 Confirmed-via: <方法>
 ```
+
+For a delegated plan, use the delegated form of the message in
+[`completion-boundary.md`](completion-boundary.md)「The complete commit」 — a reader of `git log`
+must not take a delegation for a confirmation.
 
 **Do not push** unless the user asks. On the "confirm in PR review" path, the commit goes to the
 existing PR branch; on the "confirm, then open the PR" path, the PR is created next. Either way it is
@@ -317,10 +348,14 @@ this skill again for a new complete commit.
 
 - [ ] A confirmation record that counts — covering every AC, with its evidence (`発言「…」`,
       `PR #NN approve（…）` or `本人記入`) — is in the plan's Decision Log, and none was written from
-      anything else
+      anything else — or, for a
+      documentation-only plan the user delegated in this session, the delegation record and the
+      agent's per-AC check, written only when all three conditions held; a delegation was never
+      offered by this skill
 - [ ] The second question was asked — once — unless it was already answered for this state (Step 2b);
       an answer in hand was transcribed as a 違和感 bullet when it was stated, and none was inferred;
-      the points whose 扱い is `未定` or `現バージョン修正` were reported as ⚠️; and none of it held
+      the points whose 扱い is `未定`, and those decided to be fixed and not marked as fixed, were
+      reported as ⚠️; a fix whose AC is done again was marked; and none of it held
       the completion
 - [ ] Every AC is `- [x]` (or the plan was split by the human and the remaining ACs are all `- [x]`)
 - [ ] The plan's `## Sources` rows resolve (DOC-INV-012 on this plan, before the move)
@@ -339,8 +374,8 @@ Final report output by the agent:
 === Execution plan completed ===
 
 Completed plan : exec-plans/completed/YYYY-MM-{name}.md
-人の確認       : <確認者>, <方法>（根拠: 発言 / PR approve / 本人記入）
-違和感         : {n} 件（⚠️ 扱いが未定 {m} 件 ／ 現バージョン修正 {k} 件 — does not block） | なし | 回答なし（記録なし）
+人の確認       : <確認者>, <方法>（根拠: 発言 / PR approve / 本人記入） | 委任 — <委ねた人>（AI が <short sha> で全 AC を照合）
+違和感         : {n} 件（⚠️ 扱いが未定 {m} 件 ／ 直すと決めて未修正 {k} 件 — does not block） | なし | 回答なし（記録なし）
 Complete commit: <short sha>  complete: YYYY-MM-{name}（確認: …）
 CONTEXT.md     : Priority tasks updated
 

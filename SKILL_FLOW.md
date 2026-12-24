@@ -69,7 +69,7 @@ flowchart TD
     DCR["/docode-review\n(mandatory on autonomous completion,\noptional on the manual path)\n· Independent agent reviews the diff\n· Against ACs AND the US/spec sections\n  in the plan's ## Sources\n· Tests vs ACs (independence)\n· Process diffs: walks the laps, incl.\n  dependency backflow (call-site table,\n  then grep — the sites the diff did NOT\n  touch are the point)\n· No implementation context\n· Returns verdict: ✅/⚠️/❌, each finding\n  classified 実装の誤り / テストの不足 /\n  人の判断が要る (by the reviewer)\n· Step 4a ❌: 人の判断が要る → HALT (f),\n  else driver repairs (max 2 rounds)"]
 
     subgraph PREPR_PHASE["Before PR Creation"]
-        PREPR["/pre-pr\n① check-invariants\n② check-doc-freshness\n③ check-doc-invariants\n④ Confirm review_checklist\n⑤ run-tests + AC coverage check,\n   incl. [E2E] AC covered and green\n   (uncovered → blocks PR)\n   + red-first evidence per AC (⚠️ only)\n⑤b process-walkthrough evidence (⚠️ only)\n⑤c ## Sources + spec re-anchor record (⚠️ only)\n⑤d docode-review verdict recorded?\n   for autonomous completions (⚠️ only)\n⑥ Update exec-plan progress checkboxes\n⑦ Completion boundary: not completed → ℹ️,\n   ACs left → ⚠️, implementation changed\n   after the complete commit → ❌\n⑧ Confirmation sheet (every AC done):\n   evidence per AC + [E2E] demonstration,\n   in .claude/views/ (not committed)"]
+        PREPR["/pre-pr\n① check-invariants\n② check-doc-freshness\n③ check-doc-invariants\n④ Confirm review_checklist\n⑤ run-tests + AC coverage check,\n   incl. [E2E] AC covered and green\n   (uncovered → blocks PR)\n   + red-first evidence per AC (⚠️ only)\n⑤b process-walkthrough evidence (⚠️ only)\n⑤c ## Sources + spec re-anchor record (⚠️ only)\n⑤d docode-review verdict recorded?\n   for autonomous completions (⚠️ only)\n⑥ Update exec-plan progress checkboxes\n⑦ Completion boundary: not completed → ℹ️,\n   ACs left → ⚠️, implementation changed\n   after the complete commit → ❌\n⑧ Confirmation sheet (every AC done):\n   evidence per AC + [E2E] demonstration,\n   in .claude/views/ (not committed)\n   + 違和感: 未定 → ⚠️ only;\n   a fix whose AC is done → marked"]
     end
 
     PREPR --> CONFIRM
@@ -77,7 +77,7 @@ flowchart TD
     CONFIRM -->|findings| IMPL
 
     subgraph COMPLETE_PHASE["Completion (on the implementation branch, before the merge — same PR)"]
-        COMPLETE["/complete-exec-plan\n① Human confirmation record?\n   (the human's words or a PR approval,\n   transcribed — else stop and ask)\n   + the second question (違和感):\n   transcribe the answer; none → go on\n② All AC checkboxes + run-tests:\n   tests, AC coverage, [E2E] passing (else hold)\n③ Move active/ → completed/\n④ Update CONTEXT.md priority tasks\n⑤ The complete commit = the boundary\n   between the agent's work and the\n   human's confirmation"]
+        COMPLETE["/complete-exec-plan\n① Human confirmation record?\n   (the human's words or a PR approval,\n   transcribed — else stop and ask;\n   documentation-only: their delegation\n   of the AC check also counts)\n   + the second question (違和感):\n   transcribe the answer; none → go on\n② All AC checkboxes + run-tests:\n   tests, AC coverage, [E2E] passing (else hold)\n③ Move active/ → completed/\n④ Update CONTEXT.md priority tasks\n⑤ The complete commit = the boundary\n   between the agent's work and the\n   human's confirmation"]
     end
 
     CONFIRM -->|confirmed| COMPLETE
@@ -211,7 +211,9 @@ flowchart TD
 > its 種別 and 扱い. It never blocks completion — `pre-pr` ⑧ and `complete-exec-plan` report the
 > points whose 扱い is 未定 (⚠️), and `gc` tallies them; a point to fix goes to the existing
 > procedures (reopening before the merge, 変更のルーティング) once the human has named the AC the
-> fix stands on.
+> fix stands on, and is marked as fixed when that AC is done again. For a documentation-only plan
+> the human may **delegate the AC-by-AC check** to the agent (a `- 確認の委任:` record stands where
+> the confirmation does); the second question is never delegated.
 > `complete-exec-plan` applies it (entry condition, commit, reopen), `pre-pr` ⑦ reports against it
 > (❌ only for implementation changed after the complete commit, or an unchecked AC inside the
 > completed plan), `docode-review` and `pre-pr` find
@@ -256,7 +258,7 @@ flowchart TD
 > `spec/<label>` is on the human's instruction. The unattended loop still edits neither document.
 >
 > **Shared reference file (not a skill):** `pre-pr` (⑧), `run-exec-plan` (Step 4c) and
-> `complete-exec-plan` (Step 2) apply
+> `complete-exec-plan` (Step 2 / 2b) apply
 > [`.claude/skills/complete-exec-plan/confirmation-sheet.md`](.claude/skills/complete-exec-plan/confirmation-sheet.md)
 > — the material a human confirms every AC with: the expanded view's frame with the evidence filled
 > in (approved text, each test in product words, red before green, the re-anchor) and, for each
