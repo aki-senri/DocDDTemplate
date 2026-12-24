@@ -258,10 +258,13 @@ a 種別 here.
    pattern is defined there and not repeated here).
 3. Per plan, count: the points by their current 種別 — keeping apart those still the agent's
    proposal, since nobody confirmed them — and by their current 扱い (both read as the table in
-   「Which bullets are read」 says); and the `なし` answers.
-4. Count the plans that have a confirmation record and **no** 違和感 bullet of any kind: the human
-   confirmed, and the second question went unanswered — or the plan predates it. This is the number
-   that says how far the other counts can be trusted.
+   「Which bullets are read」 says); of the points whose 扱い is `現バージョン修正`, those marked as
+   fixed in the plan; and the `なし` answers.
+4. Count the plans that have a confirmation record — or a delegation record — and **no** 違和感
+   bullet of any kind: the plan was completed, and the second question went unanswered — or the plan
+   predates it. This is the number that says how far the other counts can be trusted. Count apart
+   the plans completed on a delegation (that file's 「Delegating the check of the ACs」): how often
+   the AC check is handed over is itself something to watch.
 5. Report the totals and one line per plan, newest `completed:` first (active plans first of all).
    When there are more than twenty plans with something to report, list the newest twenty and say how
    many were left out; the totals still cover all of them.
@@ -326,10 +329,10 @@ Run the `update-context` skill.
   - ADR-007 (採用) cites docs/00_project/research/payment-law.md (deprecated 2026-10-01: 変化あり → payment-law-2026.md) — no 影響 line, or 未決
 
 - Discrepancy tally (違和感 — counts only; the words are in the plans. The 種別 and 扱い labels below are the values of `completion-boundary.md`「The discrepancy record」 — use that section's values if they differ):
-  - Plans read: {count} — 違和感の点があるプラン: {count} / 人の確認あり・違和感の記録なし: {count}
+  - Plans read: {count} — 違和感の点があるプラン: {count} / 人の確認（または委任）あり・違和感の記録なし: {count} / 確認を委任して完了: {count}
   - 「なし」の回答: {n} 回
   - Points by 種別: 言っていなかった {n} / 言ったが落ちた {n} / 書かれていない所を AI が選んだ {n} / その他 {n}（うち AI の提案のまま {n}）
-  - Points by 扱い: 現バージョン修正 {n} / 次バージョン {n} / そのまま {n} / 未定 {n}
+  - Points by 扱い: 現バージョン修正 {n}（うちそのプランで修正済み {n}）/ 次バージョン {n} / そのまま {n} / 未定 {n}
   - Per plan (newest first):
     - 2026-10-login.md (completed 2026-10-20) — 2 件: 言っていなかった 1 / 書かれていない所を AI が選んだ 1。扱い: 次バージョン 1 / 未定 1
     - 2026-10-export.md (completed 2026-10-12) — なし

@@ -38,7 +38,10 @@ The unit is still **every AC of the plan**. The method differs by kind of AC:
 
 A plan with no `[E2E]` AC — a documentation-only plan (`../create-exec-plan/SKILL.md`), or one that
 predates the requirement — has no through-flow to see: every AC is confirmed by reading the sheet,
-and the sheet has no demonstration and no "run it" item.
+and the sheet has no demonstration and no "run it" item. For a documentation-only plan the human
+may instead hand the AC-by-AC check to the agent
+([`completion-boundary.md`](completion-boundary.md)「Delegating the check of the ACs」); the sheet is
+written all the same, and the second question below stays theirs to answer.
 
 **One thing of their own, off the script** — for a plan with an `[E2E]` AC. The demonstration follows
 the path the builder walked, and an expectation nobody put into words shows up where the human leaves
@@ -54,8 +57,8 @@ what no AC can answer:
 > 思っていたものと違う点はありますか。受け入れ基準を満たしていても構いません。無ければ「なし」と答えてください。
 
 Every sheet carries it — a documentation-only plan's too — as the last item of its
-「確認してほしいこと」 block, and `complete-exec-plan` asks it on its own when a confirmation is in hand
-and it has not been answered for the state being confirmed (its Step 2b). The answer is recorded as a 違和感, in the format
+「確認してほしいこと」 block, and `complete-exec-plan` asks it on its own when a confirmation — or a
+delegation of the AC check — is in hand and it has not been answered for the state being confirmed (its Step 2b). The answer is recorded as a 違和感, in the format
 and under the rules of [`completion-boundary.md`](completion-boundary.md)「The discrepancy record」:
 transcribed, never inferred; no answer means no record; and **no answer, and no content of an answer,
 holds the completion**.
@@ -77,7 +80,7 @@ example) is replaced by the evidence:
 | C1 | **Evidence, per AC, from the record — not from memory.** The `red-first` and `done` entries of the Decision Log, the test file and test name, and the `spec 再アンカー:` line. Write what they say; an AC whose record is missing says so (`記録なし`) | The sheet must not contain a claim the files do not back |
 | C2 | **The test in the AC's words.** Restate each test's given / when / then in product words next to the approved text it was transcribed from, so a mismatch between the two is visible | This is the comparison the human is in the best position to make: does the test check what was asked for? |
 | C3 | **The demonstration is a real run, at the sheet's commit.** For each step of the scenario: the action and what was observed — captured output, a screenshot, a terminal transcript. A step that could not be shown says `実演できず（理由）`; never write what the step *should* show | A demonstration written from expectations is the ✅ column again, in prose |
-| C4 | **What needs the human's eye goes first**: every `⚠️` of `pre-pr`, the suggestions of `docode-review`, every decision a human made during the run (`人の決定` and HALT entries), every AC whose re-anchor is `n/a`, and every 違和感 already in the plan whose 扱い is `未定` or `現バージョン修正` (`completion-boundary.md`「The discrepancy record」— after a reopen, the points that led to it) | These are the places where the evidence is thinner, a choice was made, or the human already said something differed; a human reading top-down meets them first |
+| C4 | **What needs the human's eye goes first**: every `⚠️` of `pre-pr`, the suggestions of `docode-review`, every decision a human made during the run (`人の決定` and HALT entries), every AC whose re-anchor is `n/a`, and every 違和感 already in the plan whose 扱い is `未定`, or is `現バージョン修正` and not marked as fixed (`completion-boundary.md`「The discrepancy record」— after a reopen, the points that led to it; a point with a `の修正` bullet is listed lower, with the AC that carried its fix) | These are the places where the evidence is thinner, a choice was made, or the human already said something differed; a human reading top-down meets them first |
 
 ---
 
@@ -88,7 +91,7 @@ example) is replaced by the evidence:
 | Place | `.claude/views/<plan file name without .md>.confirm.md` — the expanded view's place, under the same rules: **not committed** (`.gitignore`), outside every range a check reads. Captured images go in `.claude/views/<plan file name without .md>.confirm/` |
 | Commit | The sheet names the commit it describes (`git rev-parse --short HEAD`), and says so when the working tree also had uncommitted implementation changes (`＋未コミットの変更`) |
 | When it goes stale | When implementation changes after the sheet was generated. Regenerate it; a confirmation given on the stale sheet does not cover the change — the same rule as an approval given on an older commit ([`completion-boundary.md`](completion-boundary.md)「An approval covers the commit it was given on」) |
-| On the PR path | A reviewer cannot read a file that is not committed, so the sheet goes **into the PR**: its body when the PR is opened by this flow (`run-exec-plan` Step 4c), or a comment, posted on the human's instruction, on a PR opened otherwise. What is posted **begins with the marker line `[docdd:confirmation-sheet] AI が作成した確認シート`** — in a project where the agent posts under the human's account, that line is how a later session tells the sheet from something the human wrote. It names its commit; when a new sheet replaces it, replace it in the PR too. Images under `.claude/views/` are not visible there: the PR carries the text of the demonstration (the captured output, the observed result per step) and says which images exist locally. A sheet too long for one body goes in comments, in order. The reviewer answers the second question in a review body or a PR comment — not on a line of the diff — and the agent transcribes it from there when `complete-exec-plan` Step 2b reads the PR, under `completion-boundary.md`「The discrepancy record」 (who counts, and that the sheet the agent posted is never read back as an answer). An answer written after the complete commit is recorded only when a human tells the agent about it |
+| On the PR path | A reviewer cannot read a file that is not committed, so the sheet goes **into the PR**: its body when the PR is opened by this flow (`run-exec-plan` Step 4c), or a comment, posted on the human's instruction, on a PR opened otherwise. What is posted **begins with the marker line `[docdd:confirmation-sheet] AI が作成した確認シート`** — in a project where the agent posts under the human's account, that line is how a later session tells the sheet from something the human wrote. It names its commit; when a new sheet replaces it, replace it in the PR too. Images under `.claude/views/` are not visible there: the PR carries the text of the demonstration (the captured output, the observed result per step) and says which images exist locally. A sheet too long for one body goes in comments, in order, **each part beginning with the marker line**. The reviewer answers the second question in a review body or a PR comment — not on a line of the diff — and the agent transcribes it from there when `complete-exec-plan` Step 2b reads the PR, under `completion-boundary.md`「The discrepancy record」 (who counts, and that the sheet the agent posted is never read back as an answer). What happens to an answer written after the complete commit is in that section's 「After the complete commit, nothing reads the PR again」 |
 | In the conversation | The "確認してほしいこと" block and the path. Do not paste the whole sheet |
 
 ---
@@ -107,7 +110,7 @@ example) is replaced by the evidence:
 1. 通しの流れ（{E2E-NNN}）を動かして確かめる — 実行方法: `{コマンド}` ／ 実演記録は下の「通しの流れ」
 2. 自分の実際の用事を1つ、上の手順をなぞらずに試す — 始め方: `{コマンド・画面}`（動かせる環境が無ければ飛ばしてよい）
 3. 目を通してほしい点（{n} 件）
-   - {pre-pr の ⚠️ ／ docode-review の提案 ／ 走行中の人の決定 ／ 再アンカーが n/a の AC ／ 扱いが未定・現バージョン修正の違和感}
+   - {pre-pr の ⚠️ ／ docode-review の提案 ／ 走行中の人の決定 ／ 再アンカーが n/a の AC ／ 扱いが未定の違和感・直すと決めてまだ直されていない違和感}
 4. 思っていたものと違う点はありますか。受け入れ基準を満たしていても構いません。無ければ「なし」と答えてください
 {`[E2E]` AC の無いプラン（ドキュメントだけのプランなど）では 1 と 2 を置かない}
 
@@ -161,6 +164,6 @@ second question is not part of this record: it has its own bullets
 | `pre-pr` (⑧) | Every AC of the plan is `- [x]` and the plan is still in `active/` | Generate the sheet (also in the report-only mode `run-exec-plan` Step 4b uses: the sheet is written outside the code and the documents) and name its path. The 「確認してほしいこと」 block it puts in the conversation carries the second question; an answer given there is transcribed |
 | `run-exec-plan` (Step 4c) | Opening the draft PR | Put the sheet in the PR body |
 | `complete-exec-plan` (Step 2) | No confirmation record is in hand | Hand the human the sheet — regenerated if it is stale or gone — when asking whether they have confirmed every AC; the sheet carries the second question |
-| `complete-exec-plan` (Step 2b) | A confirmation is in hand, and the second question has not been answered for the state being confirmed | Ask the second question once, on its own, naming the sheet's path when the sheet is there; transcribe an answer that is in hand |
+| `complete-exec-plan` (Step 2b) | A confirmation or a delegation is in hand, and the second question has not been answered for the state being confirmed | Ask the second question once, on its own, naming the sheet's path when the sheet is there; transcribe an answer that is in hand |
 | [`completion-boundary.md`](completion-boundary.md) | The human confirmation record | `<方法>` names the sheet's commit and how the `[E2E]` AC was seen |
 | [`completion-boundary.md`](completion-boundary.md) | The discrepancy record | The answer to the second question, in that file's format |

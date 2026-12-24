@@ -526,7 +526,7 @@ pre-PR check (Step 4b).
   ```markdown
   ### YYYY-MM-DD
   - docode-review (Step 4a): verdict {✅ Approved | ⚠️ Approved with suggestions | ❌ Changes requested}.
-    {one-line summary of the findings, or "no findings"}.
+    {one-line summary of the findings with their counts by severity — Critical n / High n / Medium n / Low n — or "no findings"}.
     {for ❌: 分類: 実装の誤り {n} / テストの不足 {n} / 人の判断が要る {n} → 自己修正 {k}/2 回目 | → HALT (f)}
   ```
 
@@ -630,8 +630,8 @@ halt with (d).
   The sheet goes in as that file's 「Where the sheet is written, and where a reviewer reads it」
   says for a PR — beginning with its marker line. Its 「確認してほしいこと」 block ends with the second
   question (does anything differ from what the reviewer had in mind), so the PR body carries it to
-  the reviewer. The loop writes no
-  `違和感` bullet: an answer comes after the handoff, and is transcribed then under
+  the reviewer. The loop transcribes no `違和感`: an answer comes after the handoff, and is
+  transcribed then under
   [`../complete-exec-plan/completion-boundary.md`](../complete-exec-plan/completion-boundary.md)
   「The discrepancy record」.
 - Record it in the plan's Decision Log — `- draft PR (Step 4c): <URL>（起動時の指示「PR まで」による）`
@@ -717,9 +717,11 @@ iteration records enough state in the plan itself:
 - A **discrepancy** — a bullet beginning `- 違和感` — is what a human said at confirmation: whether
   anything differs from what they had in mind. Its format, and who transcribes it and when, are in
   [`../complete-exec-plan/completion-boundary.md`](../complete-exec-plan/completion-boundary.md)
-  「The discrepancy record」 and nowhere else. The loop never writes one and reads none: it is not
-  resume state, it holds no AC, and a run that finds one — whatever it says — proceeds exactly as
-  without it. This skill's final report passes the question on with the sheet (Next action); an
+  「The discrepancy record」 and nowhere else. The loop never transcribes one and decides nothing
+  from one: it is not resume state, it holds no AC, and a run that finds one — whatever it says —
+  proceeds exactly as without it. One bullet of that family is written during a run, and not by
+  the loop's own steps: the **fix mark** (`- 違和感 N の修正:`) that `pre-pr` ⑧ appends on the Step 4b
+  call when the AC a fix stands on is done again — a fact read off the plan, bookkeeping like ⑥. This skill's final report passes the question on with the sheet (Next action); an
   answer given in reply comes after the run has ended, and whichever agent is in the conversation
   then transcribes it under that section — not the loop. A point the human decided to fix reaches
   this skill only as what it already handles: an AC the human re-opened or added on the active plan
