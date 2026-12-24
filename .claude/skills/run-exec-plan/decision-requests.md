@@ -3,7 +3,8 @@
 > **Single source.** `run-exec-plan` (presenting a HALT), `start-feature`, `pre-pr` (③),
 > `create-spec`, `promote-spec`, `check-doc-invariants` (DOC-INV-006's migration hint) and the
 > single sources that route a decision back to a human (`../create-spec/e2e-interaction.md`,
-> `../create-exec-plan/ac-sources.md`) all apply **this** file. Do not restate the request format,
+> `../create-exec-plan/ac-sources.md`, `../complete-exec-plan/completion-boundary.md`「Fixing a
+> point in this version」) all apply **this** file. Do not restate the request format,
 > the drafting protocol or the record suffix inline in a skill — reference this file.
 
 ## Why this exists
@@ -84,6 +85,7 @@ the human stated, in this conversation.
 | A **deferral** and its lifting (`e2e-interaction.md`「Deferring a plan, and lifting it」) | To defer, until which `spec/<label>`, and why — and later, to lift it | The `- deferred:` / `- deferred 解除:` bullet |
 | An **old-layout scenario migration** (`check-doc-invariants` DOC-INV-006) | Which scenarios to move, and when | The new `docs/01-02_e2e/E2E-NNN_*.md` files, the removal of the blocks from the spec, and the repointing of every active plan's `## Sources` row that names them — one change |
 | An **AC rewrite** after NOT READY | The rewritten criterion — chosen from drafted rewrites, or in the human's own words | The AC line and the Decision Log record |
+| The **AC a fix for a 違和感 stands on** (`../complete-exec-plan/completion-boundary.md`「Fixing a point in this version」) | Whether to fix it in this version at all, which AC carries the fix — re-opened, rewritten or added — and the expected result, where the AC line and its source do not state it yet | The AC line and its `## Sources` row, the `- 人の決定:` record, and the edit to a US or spec when the human routes the result there. Never from the 違和感 quote alone: the quote is what was said, not a source |
 
 ---
 
@@ -112,4 +114,5 @@ words were the agent's — which is what a later reader needs to know when the t
 | `pre-pr` (③) | A DOC-INV-012 row of this PR, a DOC-INV-006 scenario finding | Asking. Writing once the human names the target — still never a guessed row |
 | `create-spec` / `check-doc-invariants` (DOC-INV-006 migration hint) | An old-layout `## E2E シナリオ` section | Writing the migration once the human decides to move |
 | `promote-spec` (Step 4 / Step 6) | `## Sources` rows the promotion breaks; plans deferred until the label | Asking; writing the repointing (Step 6, on `main` before the push) and the `deferred 解除:` bullets once the human decides |
+| [`../complete-exec-plan/completion-boundary.md`](../complete-exec-plan/completion-boundary.md)「Fixing a point in this version」 | The human decided to fix, in this version, something that differs from what they had in mind | Asking which AC the fix stands on; writing the AC line and the record once they decide |
 | `create-exec-plan` (drafting mode) | Every question of the expanded view | Asking follows the expanded view itself (`../create-exec-plan/expanded-view.md`) |

@@ -73,11 +73,11 @@ flowchart TD
     end
 
     PREPR --> CONFIRM
-    CONFIRM{"HUMAN confirms every AC of the plan\nwith the confirmation sheet (pre-pr ⑧):\n[E2E] by seeing the flow run,\nfunctional ACs by reading the sheet\n(before a PR, or in PR review)"}
+    CONFIRM{"HUMAN confirms every AC of the plan\nwith the confirmation sheet (pre-pr ⑧):\n[E2E] by seeing the flow run,\nfunctional ACs by reading the sheet\n(before a PR, or in PR review)\n+ asked once: does anything differ from\nwhat you had in mind? (違和感 —\nrecorded, never blocks)"}
     CONFIRM -->|findings| IMPL
 
     subgraph COMPLETE_PHASE["Completion (on the implementation branch, before the merge — same PR)"]
-        COMPLETE["/complete-exec-plan\n① Human confirmation record?\n   (the human's words or a PR approval,\n   transcribed — else stop and ask)\n② All AC checkboxes + run-tests:\n   tests, AC coverage, [E2E] passing (else hold)\n③ Move active/ → completed/\n④ Update CONTEXT.md priority tasks\n⑤ The complete commit = the boundary\n   between the agent's work and the\n   human's confirmation"]
+        COMPLETE["/complete-exec-plan\n① Human confirmation record?\n   (the human's words or a PR approval,\n   transcribed — else stop and ask)\n   + the second question (違和感):\n   transcribe the answer; none → go on\n② All AC checkboxes + run-tests:\n   tests, AC coverage, [E2E] passing (else hold)\n③ Move active/ → completed/\n④ Update CONTEXT.md priority tasks\n⑤ The complete commit = the boundary\n   between the agent's work and the\n   human's confirmation"]
     end
 
     CONFIRM -->|confirmed| COMPLETE
@@ -91,7 +91,7 @@ flowchart TD
 
     subgraph GC_PHASE["Periodic Maintenance (weekly)"]
         GC_WAIT["Standby"]
-        GC["/gc\n① Full scan: check-doc-freshness\n② Full scan: check-invariants\n③ Full scan: check-doc-invariants\n④ Document lifecycle cleanup\n  (+ research notes due for a recheck\n  that a current decision cites — candidates)\n⑤ update-context\n⑥ Generate GC report"]
+        GC["/gc\n① Full scan: check-doc-freshness\n② Full scan: check-invariants\n③ Full scan: check-doc-invariants\n④ Document lifecycle cleanup\n  (+ research notes due for a recheck\n  that a current decision cites — candidates;\n  + 違和感 tally, counts only)\n⑤ update-context\n⑥ Generate GC report"]
         GC_WAIT -->|Weekly or after large merge| GC
         GC --> GC_WAIT
     end
@@ -206,6 +206,12 @@ flowchart TD
 > the agent's work and that confirmation on the implementation branch, the merge condition (no
 > intermediate state; a plan is sized for one branch and one confirmation, `create-exec-plan` Q3f),
 > how to find the boundary and the implementation changes after it, and reopening before the merge.
+> It also holds the **discrepancy record** (Decision Log bullets beginning `- 違和感`): what the human said
+> differs from what they had in mind even though the ACs are met, transcribed at confirmation with
+> its 種別 and 扱い. It never blocks completion — `pre-pr` ⑧ and `complete-exec-plan` report the
+> points whose 扱い is 未定 (⚠️), and `gc` tallies them; a point to fix goes to the existing
+> procedures (reopening before the merge, 変更のルーティング) once the human has named the AC the
+> fix stands on.
 > `complete-exec-plan` applies it (entry condition, commit, reopen), `pre-pr` ⑦ reports against it
 > (❌ only for implementation changed after the complete commit, or an unchecked AC inside the
 > completed plan), `docode-review` and `pre-pr` find
@@ -256,7 +262,10 @@ flowchart TD
 > in (approved text, each test in product words, red before green, the re-anchor) and, for each
 > `[E2E]` AC, a demonstration from a real run at the sheet's commit. `[E2E]` ACs are confirmed by
 > seeing the flow work, functional ACs by reading the sheet. The sheet is a temporary file under
-> `.claude/views/`, put into the PR for a reviewer; it is never a confirmation itself.
+> `.claude/views/`, put into the PR for a reviewer; it is never a confirmation itself. Its
+> 「確認してほしいこと」 block ends with the **second question** — does anything differ from what you
+> had in mind, the ACs being met or not — and, for a plan with an `[E2E]` AC, invites trying one
+> thing of the human's own, off the script; the answer is recorded as the discrepancy record.
 >
 > **Shared reference file (not a skill):** `create-requirements`, `create-spec`, `doc-review`,
 > `create-exec-plan` and `e2e-interaction.md` apply

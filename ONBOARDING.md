@@ -340,7 +340,7 @@ flowchart TD
     C --> D{Does the AI HALT?}
     D -->|Stop conditions a–f| E["④ Human decides<br/>answer the decision request — the AI drafts the edit, you approve it"]
     E --> C
-    D -->|All ACs done: review + pre-pr ran| F["⑤ Confirm every AC with the confirmation sheet<br/>[E2E]: see the flow run / others: read the sheet"]
+    D -->|All ACs done: review + pre-pr ran| F["⑤ Confirm every AC with the confirmation sheet<br/>[E2E]: see the flow run / others: read the sheet<br/>+ say what differs from what you had in mind (recorded, never blocks)"]
     F --> G["⑥ Complete & merge<br/>complete-exec-plan (complete commit on the branch) → merge"]
 ```
 
@@ -396,7 +396,9 @@ Every box ①②③④⑤⑥ is a human action (at ③ a single `run-exec-plan` 
 4. /pre-pr              → Manual path: consolidated pre-PR checks (run-exec-plan already ran it)
 5. Confirm every AC     → with the confirmation sheet /pre-pr writes (.claude/views/, or in the PR):
                           [E2E] ACs by seeing the through-flow run, functional ACs by reading the sheet
-                          — before the PR, or in PR review
+                          — before the PR, or in PR review. You are also asked whether anything
+                          differs from what you had in mind, ACs met or not (違和感 — recorded in
+                          the plan, never blocks completion; "なし" is an answer too)
 6. /complete-exec-plan  → Record the confirmation, move the plan to completed/, and make the
                           complete commit on the same branch (the boundary) → merge
                           One PR carries implementation and completion; the plan is sized so one

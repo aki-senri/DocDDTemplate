@@ -627,6 +627,13 @@ halt with (d).
   of Step 4b, and what is left to the human — **confirming every AC, then `complete-exec-plan` on this
   branch before the merge** — and carries the confirmation sheet Step 4b wrote (`pre-pr` ⑧), so a
   reviewer confirms from it ([`../complete-exec-plan/confirmation-sheet.md`](../complete-exec-plan/confirmation-sheet.md)).
+  The sheet goes in as that file's 「Where the sheet is written, and where a reviewer reads it」
+  says for a PR — beginning with its marker line. Its 「確認してほしいこと」 block ends with the second
+  question (does anything differ from what the reviewer had in mind), so the PR body carries it to
+  the reviewer. The loop writes no
+  `違和感` bullet: an answer comes after the handoff, and is transcribed then under
+  [`../complete-exec-plan/completion-boundary.md`](../complete-exec-plan/completion-boundary.md)
+  「The discrepancy record」.
 - Record it in the plan's Decision Log — `- draft PR (Step 4c): <URL>（起動時の指示「PR まで」による）`
   — then commit that record and push it to the same branch (the same authorization: this branch,
   this PR). Marking the PR ready for review is the human's.
@@ -707,6 +714,16 @@ iteration records enough state in the plan itself:
   ([`../create-spec/e2e-interaction.md`](../create-spec/e2e-interaction.md)「Deferring a plan, and
   lifting it」). It is resume state too: a session that finds an unlifted deferral bullet stops at
   Step 0 without writing anything, and the line itself is what the next session reads.
+- A **discrepancy** — a bullet beginning `- 違和感` — is what a human said at confirmation: whether
+  anything differs from what they had in mind. Its format, and who transcribes it and when, are in
+  [`../complete-exec-plan/completion-boundary.md`](../complete-exec-plan/completion-boundary.md)
+  「The discrepancy record」 and nowhere else. The loop never writes one and reads none: it is not
+  resume state, it holds no AC, and a run that finds one — whatever it says — proceeds exactly as
+  without it. This skill's final report passes the question on with the sheet (Next action); an
+  answer given in reply comes after the run has ended, and whichever agent is in the conversation
+  then transcribes it under that section — not the loop. A point the human decided to fix reaches
+  this skill only as what it already handles: an AC the human re-opened or added on the active plan
+  (that section's 「Fixing a point in this version」), or a `再オープン`.
 
 A new session resuming this plan must be able to continue using only the checkboxes and the
 Decision Log — never assume the prior conversation is available.
@@ -776,7 +793,8 @@ Draft PR (Step 4c): <URL> | ➖ not asked for at invocation (「PR まで」で�
 確認シート: .claude/views/YYYY-MM-{name}.confirm.md（{commit} 時点。[E2E] は実演を、機能 AC はシートを確認）
 Stopped at: {none | AC-NNN, stop condition <id>: <reason> | ⏸ not started — deferred: <the line>}
 
-Next action: {confirm every AC yourself with the confirmation sheet (in the draft PR, or locally), then run
+Next action: {confirm every AC yourself with the confirmation sheet (in the draft PR, or locally) and say
+             whether anything differs from what you had in mind (ACs met or not — 「なし」 is an answer), then run
              /complete-exec-plan on this branch before the merge | fix the pre-pr ❌ and run again
              | human decision needed for the HALT (the decision request above)
              | lift the deferral (deferred 解除:) once the promotion it waits for has landed}
